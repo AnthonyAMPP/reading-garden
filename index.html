@@ -16,6 +16,7 @@
 </head>
 <body>
 <title>Theo's Reading Garden</title>
+<meta name="claude:search" content="A phonics and numbers game for a preschooler, set on a garden path of stepping stones. The child hears letter sounds, finds and traces letters, blends short words, and learns to recognise the written numbers 1 to 10 by counting, matching, tracing and ordering. Big friendly tiles, spoken prompts and sticker rewards. Similar to an early reading app.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -146,6 +147,29 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 .test-letters button { width: 44px; height: 44px; border-radius: 10px; background: #f1f4ee; font-size: 24px; font-weight: 700; line-height: 1; }
 .test-letters button.sel { background: var(--plum); color: #fff; }
 .test-banner { font-family: var(--display); font-weight: 600; font-size: 15px; background: var(--plum); color: #fff; padding: 6px 12px; border-radius: 999px; }
+/* numbers */
+.tabs { max-width: 420px; margin: 18px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: rgba(255,255,255,.55); padding: 6px; border-radius: 999px; }
+.tabs button { font-family: var(--display); font-weight: 600; font-size: 21px; min-height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink-soft); }
+.tabs button b { font-family: var(--letter); font-size: 24px; }
+.tabs button[aria-pressed="true"] { background: var(--grass-deep); color: #fff; }
+.num-card { flex-wrap: wrap; max-width: 92%; box-sizing: border-box; }
+.things { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: .16em; justify-content: center; line-height: 1.15; }
+.things span { padding: .06em; border-radius: .3em; transition: background .15s, transform .15s; }
+.things span.lit { background: var(--sun); transform: scale(1.08); }
+.num-card .things { font-size: clamp(44px, 10vmin, 84px); }
+.num-card .things.many { font-size: clamp(38px, 8vmin, 66px); }
+.tile.box { width: clamp(100px, 28vmin, 220px); height: clamp(100px, 28vmin, 220px); padding: 0; }
+.tile.box .things { font-size: clamp(27px, 7.4vmin, 58px); gap: .14em; }
+.tile.box .things.many { font-size: clamp(17px, 4.6vmin, 37px); }
+/* big numbers: two large boxes, so every animal is separate and easy to count */
+.choices.two .tile.box { width: clamp(140px, 41vmin, 300px); height: clamp(140px, 41vmin, 300px); }
+.choices.two .tile.box .things.many { font-size: clamp(19px, 5.2vmin, 38px); gap: .3em .18em; }
+.num-row { display: flex; gap: clamp(8px, 2vw, 18px); }
+.num-row span { min-width: 1.15em; text-align: center; font-size: clamp(54px, 13vmin, 110px); font-weight: 700; line-height: 1.1; padding: 4px; border-radius: 20px; background: var(--stone); box-shadow: 0 5px 0 var(--stone-edge); box-sizing: border-box; border: 4px solid transparent; transition: background .15s; }
+.num-row span.lit { background: var(--sun); }
+.num-row span.gap { background: rgba(255,255,255,.45); box-shadow: none; border: 4px dashed var(--plum); color: transparent; }
+.num-row span.gap.filled { color: var(--ink); background: #d9f2d2; border-color: var(--good); }
+.choices.lots { --tile: clamp(74px, 17vmin, 130px); max-width: 760px; gap: clamp(10px, 2.4vw, 20px); }
 .loading { display: grid; place-items: center; height: 100%; font-family: var(--display); font-size: 24px; color: var(--grass-deep); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 520px) { .stone { width: 88px; height: 76px; font-size: 40px; } .hero-card { padding: 14px 20px; gap: 12px; } }
@@ -163,6 +187,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   <div class="gp-top"><h2 id="gp-title" style="margin:0;font-family:var(--display);font-weight:600;font-size:24px">Grown-ups</h2><button class="gp-btn primary" id="gp-close-top">Back to the garden</button></div>
   <div class="gp gp-wrap">
     <p>Each lesson is about three minutes: meet a sound, find it among other letters, hear which pictures start with it, then blend sounds into words. The letter order follows UK phonics (s a t p, i n m d, g o c k, e u r, h b f l), the same order Theo will meet at school.</p>
+    <p>Numbers has its own path, open from the start. It links counting to the written number: count the animals and see the number, find it, trace it, match it to a group, spot a missing one, then tap them in order. It goes 1 to 3, 4 to 6, then 7 to 10.</p>
     <section class="gp" style="padding:0;gap:10px">
       <h3>Pick the clearest letter sounds</h3>
       <p>Computer voices tend to say letter names ("tee") instead of letter sounds ("t"). Tap each number to hear a take, and keep the one that sounds like a short, clean sound. Your choice is saved on this device.</p>
@@ -180,6 +205,18 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
         <button class="gp-btn" data-t="blend">Blend a word</button>
         <button class="gp-btn" data-t="lesson">Whole lesson</button>
       </div>
+      <p>Or pick a number:</p>
+      <div class="test-letters" id="test-nums"></div>
+      <div class="gp-actions" id="test-nacts">
+        <button class="gp-btn" data-t="nmeet">Meet the number</button>
+        <button class="gp-btn" data-t="nfind">Find the number</button>
+        <button class="gp-btn" data-t="nhow">How many?</button>
+        <button class="gp-btn" data-t="nmatch">Match the group</button>
+        <button class="gp-btn" data-t="ntrace">Trace</button>
+        <button class="gp-btn" data-t="nmissing">Missing number</button>
+        <button class="gp-btn" data-t="norder">Tap in order</button>
+        <button class="gp-btn" data-t="lesson">Whole lesson</button>
+      </div>
     </section>
     <section class="gp" style="padding:0;gap:10px">
       <h3>Progress</h3>
@@ -190,7 +227,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       <p id="gp-note" hidden></p>
     </section>
     <div class="gp-actions"><button class="gp-btn primary" id="gp-close">Back to the garden</button></div>
-    <p style="font-size:13px">Version 18 Nov 2026 (9)</p>
+    <p style="font-size:13px">Version 17 Dec 2026 (10)</p>
   </div>
 </dialog>
 
@@ -206,7 +243,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  let C, M, LESSONS = [], progress = store.get('rg-progress', { done: [], stickers: [] }), takes = store.get('rg-takes', {});
+  let C, M, UNITS = [], trail = store.get('rg-trail', 'letters'), LESSONS = [], progress = store.get('rg-progress', { done: [], stickers: [] }), takes = store.get('rg-takes', {});
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -248,7 +285,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     return buffers[file];
   }
   const soundFile = L => { const t = (M.takes[L] || []); const i = Math.min(takes[L] || 0, t.length - 1); return t[i] ? t[i].file : null; };
-  const clip = k => k.startsWith('s:') ? soundFile(k.slice(2)) : k.startsWith('w:') ? 'w_' + k.slice(2) + '.mp3' : 'p_' + k + '.mp3';
+  const clip = k => k.startsWith('n:') ? 'n_' + k.slice(2) + '.mp3' : k.startsWith('s:') ? soundFile(k.slice(2)) : k.startsWith('w:') ? 'w_' + k.slice(2) + '.mp3' : 'p_' + k + '.mp3';
   function stop() { token++; if (playing) { try { playing.stop(); } catch {} playing = null; } }
   async function playOne(file, my) {
     const buf = file && await load(file);
@@ -281,8 +318,15 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     return words.map(w => ({ w, pic: w === C.sounds[L].kw ? C.sounds[L].pic : C.extra_pictures[w] }));
   }
   function buildCourse() {
-    LESSONS = []; const known = [];
-    C.units.forEach((u, ui) => {
+    // letters come first so their lesson ids (and Theo's saved progress) never change
+    UNITS = [...C.units.map(u => ({ ...u, trail: 'letters' })), ...C.numbers.units.map(u => ({ ...u, trail: 'numbers' }))];
+    LESSONS = []; const known = [], knownN = [];
+    UNITS.forEach((u, ui) => {
+      if (u.trail === 'numbers') {
+        u.nums.forEach(n => { knownN.push(n); LESSONS.push({ id: 'n-' + n, unit: ui, label: n, kind: 'num', n, pool: knownN.slice() }); });
+        LESSONS.push({ id: 'n-mix-' + u.nums[0], unit: ui, label: '★', kind: 'nummix', nums: u.nums.slice(), pool: knownN.slice() });
+        return;
+      }
       u.sounds.forEach(L => {
         known.push(L);
         LESSONS.push({ id: 'u' + ui + '-' + L, unit: ui, label: L, kind: 'sound', L, pool: known.slice() });
@@ -297,7 +341,39 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     if (others.length < n) others = others.concat(Object.keys(C.sounds).filter(x => !sameSound(x, L) && !others.includes(x)));
     return shuffle(others).slice(0, n);
   }
+  /* numbers: wrong answers come from numbers he has met, topped up with the nearest ones */
+  const MAXN = 10;
+  function otherNums(n, pool, count, minGap = 1) {
+    const lookalike = x => (x === 6 && n === 9) || (x === 9 && n === 6);   // 6 and 9 only meet in reviews
+    const ok = x => x !== n && Math.abs(x - n) >= minGap && !lookalike(x);
+    const met = shuffle(pool.filter(ok));
+    const rest = Array.from({ length: MAXN }, (_, i) => i + 1).filter(x => ok(x) && !met.includes(x)).sort((a, b) => Math.abs(a - n) - Math.abs(b - n));
+    return met.concat(rest).slice(0, count);
+  }
+  function numAct(t, n, pool, count = 2) {
+    if (t === 'nmeet' || t === 'ntrace') return { t, n };
+    if (t === 'nmatch') return { t, n, opts: otherNums(n, pool, n > 6 ? 1 : count, n > 6 ? 3 : n > 3 ? 2 : 1) };
+    if (t === 'nmissing') {
+      const top = Math.max(3, ...pool), len = Math.min(4, top);
+      const from = Math.max(1, Math.min(top - len + 1, n - Math.floor(Math.random() * len)));
+      const row = Array.from({ length: len }, (_, i) => from + i);
+      // prefer numbers he has met that aren't already showing in the row
+      const unseen = shuffle(pool.filter(x => !row.includes(x))), shown = shuffle(row.filter(x => x !== n));
+      return { t, n, row, opts: unseen.concat(shown).slice(0, count) };
+    }
+    if (t === 'norder') return { t, n: Math.max(3, ...pool) };
+    return { t, n, opts: otherNums(n, pool, count) };
+  }
   function activitiesFor(lesson) {
+    if (lesson.kind === 'num') {
+      const few = lesson.pool.length < 4 ? 1 : 2;
+      return [numAct('nmeet', lesson.n), numAct('nfind', lesson.n, lesson.pool, few), numAct('ntrace', lesson.n), numAct('nhow', lesson.n, lesson.pool, few), numAct('nmatch', lesson.n, lesson.pool, few)];
+    }
+    if (lesson.kind === 'nummix') {
+      const ns = shuffle(lesson.nums), g = i => ns[i % ns.length];
+      const find = { t: 'nfind', n: g(0), opts: shuffle(lesson.pool.filter(x => x !== g(0))).slice(0, 2) };
+      return [find, numAct('nhow', g(1), lesson.pool), numAct('nmatch', g(2), lesson.pool), numAct('nmissing', g(3), lesson.pool), numAct('norder', 0, lesson.pool)];
+    }
     const nChoices = lesson.pool.length < 4 ? 1 : 2;
     if (lesson.kind === 'sound') {
       const L = lesson.L, pics = shuffle(picturesFor(L));
@@ -318,20 +394,25 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     const ws = shuffle(lesson.words).slice(0, 4);
     return ws.map(w => ({ t: 'blend', w, opts: shuffle(lesson.words.filter(x => x !== w)).slice(0, 2) }));
   }
-  const currentIndex = () => { const i = LESSONS.findIndex(l => !progress.done.includes(l.id)); return i < 0 ? LESSONS.length : i; };
-  const isOpen = i => i <= currentIndex() || progress.unlocked;
+  // each trail (letters, numbers) keeps its own place
+  const trailOf = i => UNITS[LESSONS[i].unit].trail;
+  const currentIndex = (t = trail) => { const i = LESSONS.findIndex((l, k) => trailOf(k) === t && !progress.done.includes(l.id)); return i < 0 ? LESSONS.length : i; };
+  const isOpen = i => i <= currentIndex(trailOf(i)) || progress.unlocked;
 
   /* ---------- Map ---------- */
   function renderMap() {
     stop(); hearAgain = null;
-    const cur = currentIndex();
+    const mine = LESSONS.map((l, i) => i).filter(i => trailOf(i) === trail);
+    const cur = currentIndex(), allDone = cur >= LESSONS.length, go = allDone ? mine[mine.length - 1] : cur;
     const total = progress.stickers.length;
     let html = `<section id="map" class="screen">
       <div class="map-head"><h1>Theo's Reading <span>Garden</span></h1>
         <div class="sticker-jar" aria-label="${total} stickers"><i>${total ? progress.stickers[total - 1] : '🌱'}</i>${total}</div></div>
-      <div class="start-wrap"><button class="big-go" data-go="${Math.min(cur, LESSONS.length - 1)}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>${cur >= LESSONS.length ? 'Play again' : cur ? 'Next lesson' : 'Start'}</button></div>`;
+      <div class="tabs"><button data-trail="letters" aria-pressed="${trail === 'letters'}"><b>a</b>Letters</button><button data-trail="numbers" aria-pressed="${trail === 'numbers'}"><b>3</b>Numbers</button></div>
+      <div class="start-wrap"><button class="big-go" data-go="${go}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13l11-6.5z"/></svg>${allDone ? 'Play again' : cur !== mine[0] ? 'Next lesson' : 'Start'}</button></div>`;
     let n = 0;
-    C.units.forEach((u, ui) => {
+    UNITS.forEach((u, ui) => {
+      if (u.trail !== trail) return;
       const ls = LESSONS.map((l, i) => ({ l, i })).filter(x => x.l.unit === ui);
       const unitOpen = isOpen(ls[0].i);
       html += `<div class="unit ${unitOpen ? '' : 'locked'}"><p class="unit-name">${u.name}</p><div class="path">`;
@@ -340,7 +421,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
         const done = progress.done.includes(l.id);
         const cls = done ? 'done' : i === cur ? 'current' : isOpen(i) ? '' : 'locked';
         const face = l.kind === 'blend' ? `<small>${l.label.split('').join('·')}</small>` : l.label;
-        const name = l.kind === 'sound' ? `Sound ${l.L}` : l.kind === 'mix' ? 'Review' : `Blending ${l.label}`;
+        const name = l.kind === 'num' ? `Number ${l.n}` : l.kind === 'sound' ? `Sound ${l.L}` : l.kind === 'mix' || l.kind === 'nummix' ? 'Review' : `Blending ${l.label}`;
         html += `<button class="stone ${cls}" style="--x:${x}px" data-go="${i}" aria-label="${name}${done ? ', done' : ''}" ${isOpen(i) ? '' : 'disabled'}>${face}${done ? `<span class="flower">${progress.stickers[progress.done.indexOf(l.id)] || '🌼'}</span>` : ''}</button>`;
       });
       html += `</div></div>`;
@@ -348,6 +429,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     html += `<button class="grownups" id="gp-hold" aria-label="Grown-ups: press and hold"><svg class="ring" viewBox="0 0 28 28"><circle class="bg" cx="14" cy="14" r="11"/><circle class="fg" cx="14" cy="14" r="11"/></svg>Grown-ups (hold)</button></section>`;
     app.innerHTML = html;
     app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { unlock(); startLesson(+b.dataset.go); }));
+    app.querySelectorAll('[data-trail]').forEach(b => b.addEventListener('click', () => { if (trail === b.dataset.trail) return; trail = b.dataset.trail; store.set('rg-trail', trail); renderMap(); }));
     const cs = $('.stone.current'); if (cs) cs.scrollIntoView({ block: 'center' });
     wireHold($('#gp-hold'));
   }
@@ -380,6 +462,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   async function praise() { await say(['praise_' + (1 + Math.floor(Math.random() * 6))]); }
   function runStep() {
     const a = acts[step], stage = $('#stage');
+    if (a.t[0] === 'n') return runNumber(a, stage);
     if (a.t === 'meet') {
       const s = C.sounds[a.L];
       stage.innerHTML = `<div class="hero-card" id="hero"><div class="hero-letter">${a.L}</div><div class="hero-pic">${s.pic}</div></div>
@@ -430,8 +513,97 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       hearAgain();
     }
   }
+  /* ---------- Number activities ---------- */
+  const COLS = { 1: 1, 2: 2, 3: 3, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 3, 10: 5 };
+  const things = (n, pic, cols = COLS[n]) => `<span class="things${n > 4 ? ' many' : ''}" style="--cols:${cols}">${`<span>${pic}</span>`.repeat(n)}</span>`;
+  const numTiles = opts => `<div class="choices">${shuffle(opts).map(o => `<button class="tile" data-o="${o}" aria-label="${o}">${o}</button>`).join('')}</div>`;
+  // count aloud, lighting each thing as its number is said; `before`/`after` are extra clips
+  function countAloud(els, before = [], after = []) {
+    const seq = [...before], at = {};
+    els.forEach((el, i) => { at[seq.length] = i; seq.push('n:' + (i + 1), 140); });
+    els.forEach(el => el.classList.remove('lit'));
+    return say(seq.concat(after), i => { if (at[i] != null) els[at[i]].classList.add('lit'); });
+  }
+  function runNumber(a, stage) {
+    const pic = C.numbers.pics[a.n], N = 'n:' + a.n;
+    const oops = () => pick(['try_1', 'try_2']);
+    if (a.t === 'nmeet') {
+      stage.innerHTML = `<div class="hero-card num-card" id="hero"><div class="hero-letter">${a.n}</div>${things(a.n, pic)}</div>
+        <button class="next" id="nx" aria-label="Next" hidden>${ICON.next}</button>`;
+      const hero = $('#hero'), els = [...hero.querySelectorAll('.things > span')];
+      hearAgain = async () => {
+        const done = await countAloud(els, ['n_meet', 150, N, 600, 'n_count', 350], [500, N, 600, 'again', 400, N]);
+        const nx = $('#nx'); if (done && nx) nx.hidden = false;
+      };
+      $('.hero-letter', hero).onclick = () => { say([N]); $('#nx').hidden = false; };
+      $('#nx').onclick = advance;
+    } else if (a.t === 'nfind') {
+      stage.innerHTML = numTiles([a.n, ...a.opts]);
+      hearAgain = () => say(['n_find', 150, N]);
+      bindChoices(o => +o === a.n, async (btn, ok) => {
+        if (ok) { await say([N]); await praise(); return true; }
+        if (await say(['n:' + btn.dataset.o, 300, oops(), 300])) hearAgain();
+      });
+    } else if (a.t === 'nhow') {
+      stage.innerHTML = `<div class="hero-card num-card" id="hero">${things(a.n, pic)}</div>${numTiles([a.n, ...a.opts])}`;
+      const els = [...stage.querySelectorAll('.things > span')];
+      hearAgain = () => { els.forEach(e => e.classList.remove('lit')); return say(['n_how']); };
+      // he can touch each one to count it himself
+      els.forEach(el => el.onclick = () => {
+        if (els.every(e => e.classList.contains('lit'))) els.forEach(e => e.classList.remove('lit'));
+        if (el.classList.contains('lit')) return;
+        el.classList.add('lit'); say(['n:' + els.filter(e => e.classList.contains('lit')).length]);
+      });
+      bindChoices(o => +o === a.n, async (btn, ok) => {
+        if (ok) { await countAloud(els, [], [250, N]); await praise(); return true; }
+        await countAloud(els, ['n:' + btn.dataset.o, 300, oops(), 300, 'n_count', 250]);
+      });
+    } else if (a.t === 'nmatch') {
+      stage.innerHTML = `<div class="hero-card num-card" id="hero"><div class="hero-letter">${a.n}</div></div>
+        <div class="choices ${a.n > 6 ? 'two' : ''}">${shuffle([a.n, ...a.opts]).map(o => `<button class="tile box" data-o="${o}" aria-label="A group of ${o}">${things(o, pic, o === 3 ? 2 : COLS[o])}</button>`).join('')}</div>`;
+      $('#hero').onclick = () => say([N]);   // the spoken prompt doesn't name the number: he reads it, or taps it for help
+      hearAgain = () => say(['n_match']);
+      bindChoices(o => +o === a.n, async (btn, ok) => {
+        const els = [...btn.querySelectorAll('.things > span')];
+        if (ok) { await countAloud(els, [], [250, N]); await praise(); return true; }
+        await countAloud(els, [], [300, oops(), 350, N]); els.forEach(e => e.classList.remove('lit'));
+      });
+    } else if (a.t === 'nmissing') {
+      stage.innerHTML = `<div class="num-row">${a.row.map(x => `<span class="${x === a.n ? 'gap' : ''}">${x}</span>`).join('')}</div>${numTiles([a.n, ...a.opts])}`;
+      const cells = [...stage.querySelectorAll('.num-row span')], gap = $('.num-row .gap');
+      const readRow = (full, before, after) => {
+        const seq = [...before], at = {};
+        a.row.forEach((x, i) => { at[seq.length] = i; if (x === a.n && !full) seq.push(700); else seq.push('n:' + x, 160); });
+        return say(seq.concat(after), i => { cells.forEach(c => c.classList.remove('lit')); if (at[i] != null) cells[at[i]].classList.add('lit'); }).then(r => { cells.forEach(c => c.classList.remove('lit')); return r; });
+      };
+      hearAgain = () => readRow(false, [], [200, 'n_missing']);
+      bindChoices(o => +o === a.n, async (btn, ok) => {
+        if (ok) { gap.classList.add('filled'); await readRow(true, [], []); await praise(); return true; }
+        if (await say(['n:' + btn.dataset.o, 300, oops(), 300])) hearAgain();
+      });
+    } else if (a.t === 'norder') {
+      const all = Array.from({ length: a.n }, (_, i) => i + 1);
+      stage.innerHTML = `<div class="choices lots">${shuffle(all).map(o => `<button class="tile" data-o="${o}" aria-label="${o}">${o}</button>`).join('')}</div>`;
+      let want = 1;
+      hearAgain = () => want === 1 ? say(['n_order']) : say(['n_find', 150, 'n:' + want]);
+      app.querySelectorAll('.choices .tile').forEach(btn => btn.onclick = async () => {
+        const o = +btn.dataset.o; if (o < want || want > a.n) return;
+        btn.classList.remove('wrong'); void btn.offsetWidth;
+        if (o !== want) { btn.classList.add('wrong'); if (await say([oops(), 250])) hearAgain(); return; }
+        btn.classList.add('right'); want++;
+        const last = want > a.n;
+        await say(['n:' + o]);
+        if (last && btn.isConnected) { await praise(); if (btn.isConnected) advance(); }
+      });
+    } else if (a.t === 'ntrace') {
+      stage.innerHTML = `<div class="trace-card" id="tcard"><canvas id="tc" aria-label="Trace the number ${a.n}"></canvas></div>`;
+      hearAgain = () => say(['n_trace', 250, N]);
+      runTrace(String(a.n), $('#tcard'), $('#tc'), N, 'n_more');
+    }
+    hearAgain();
+  }
   /* Tracing: the letter is drawn faint; the finger paints over it. Done at ~55% of the letter area, or a third after four strokes. */
-  async function runTrace(L, card, cv) {
+  async function runTrace(L, card, cv, sound = 's:' + L, more = 'trace_more') {
     try { await document.fonts.load('700 100px Andika'); } catch {}
     const dpr = Math.min(window.devicePixelRatio || 1, 2), W = card.clientWidth, H = card.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
@@ -478,8 +650,8 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       // forgiving for small fingers: ~55% of the letter, or a good go after a few strokes
       if (frac >= 0.55 || (tries >= 4 && frac >= 0.33)) {
         won = true; drawGuide('#74b85a'); card.classList.add('won');
-        await say(['s:' + L, 300, 's:' + L]); await praise(); advance();
-      } else if (frac > 0.1 && Date.now() - lastNag > 6000) { lastNag = Date.now(); say(['trace_more']); }
+        await say([sound, 300, sound]); await praise(); if (cv.isConnected) advance();
+      } else if (frac > 0.1 && Date.now() - lastNag > 6000) { lastNag = Date.now(); say([more]); }
     };
     cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
   }
@@ -491,7 +663,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add(ok ? 'right' : 'wrong');
       const moveOn = await react(btn, ok);
       busy = false;
-      if (moveOn) advance();
+      if (moveOn && btn.isConnected) advance();   // he may have tapped Home meanwhile
     }));
   }
   async function finish() {
@@ -501,7 +673,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       $('#nx').onclick = renderMap; await say(['praise_3']); return;
     }
     const l = LESSONS[L_idx], firstTime = !progress.done.includes(l.id);
-    const unitDone = firstTime && LESSONS.filter(x => x.unit === l.unit).every(x => x.id === l.id || progress.done.includes(x.id)) && l.unit < C.units.length - 1;
+    const unitDone = firstTime && LESSONS.filter(x => x.unit === l.unit).every(x => x.id === l.id || progress.done.includes(x.id)) && UNITS[l.unit + 1] && UNITS[l.unit + 1].trail === UNITS[l.unit].trail;
     const sticker = firstTime ? STICKERS[progress.stickers.length % STICKERS.length] : (progress.stickers[progress.done.indexOf(l.id)] || '🌼');
     if (firstTime) { progress.done.push(l.id); progress.stickers.push(sticker); store.set('rg-progress', progress); }
     hearAgain = null;
@@ -529,10 +701,18 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     $('#test-letters').querySelectorAll('button').forEach(b => b.onclick = () => {
       testL = b.dataset.letter; $('#test-letters').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
     });
+    $('#test-nums').innerHTML = Object.keys(C.numbers.words).map(n => `<button data-num="${n}" class="${+n === testN ? 'sel' : ''}" aria-label="Test number ${n}">${n}</button>`).join('');
+    $('#test-nums').querySelectorAll('button').forEach(b => b.onclick = () => {
+      testN = +b.dataset.num; $('#test-nums').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
+    });
     $('#gp-note').hidden = true;
     gp.showModal();
   }
-  let testL = 's';
+  let testL = 's', testN = 1;
+  function testNumber(t, n) {
+    const li = LESSONS.findIndex(l => l.kind === 'num' && l.n === n);
+    return () => startLesson(li, t === 'lesson' ? { test: true } : { test: true, acts: [numAct(t, n, LESSONS[li].pool)] });
+  }
   function testActivity(t, L) {
     const li = LESSONS.findIndex(l => l.kind === 'sound' && l.L === L), lesson = LESSONS[li];
     if (t === 'lesson') return () => startLesson(li, { test: true });
@@ -549,13 +729,14 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   }
   function closeGp(then) { resetArmed = false; if (gp.open) gp.close(); (then || renderMap)(); }
   $('#test-acts').querySelectorAll('button').forEach(b => b.onclick = () => { unlock(); closeGp(testActivity(b.dataset.t, testL)); });
+  $('#test-nacts').querySelectorAll('button').forEach(b => b.onclick = () => { unlock(); closeGp(testNumber(b.dataset.t, testN)); });
   const note = t => { const n = $('#gp-note'); n.textContent = t; n.hidden = false; };
   let resetArmed = false;
   $('#unlock').onclick = () => { progress.unlocked = true; store.set('rg-progress', progress); note('Every lesson is open now.'); };
   $('#reset').onclick = () => {
     if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Tap again to erase all progress and stickers'; return; }
     resetArmed = false; $('#reset').textContent = 'Start again from the beginning';
-    progress = { done: [], stickers: [] }; store.set('rg-progress', progress); note('Progress cleared. Theo starts at s.');
+    progress = { done: [], stickers: [] }; store.set('rg-progress', progress); note('Progress cleared. Theo starts at s, and at number 1.');
   };
   $('#gp-close').onclick = () => closeGp();
   $('#gp-close-top').onclick = () => closeGp();
@@ -566,6 +747,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   Promise.all([fetch('content.json').then(r => r.json()), fetch('audio/manifest.json').then(r => r.json())]).then(([c, m]) => {
     C = c; M = m; buildCourse(); renderMap();
     Object.keys(C.prompts).forEach(k => load('p_' + k + '.mp3'));
+    Object.keys(C.numbers.words).forEach(n => load('n_' + n + '.mp3'));
     Object.keys(C.sounds).forEach(L => { const f = soundFile(L); f && load(f); });
     if (ctx.state !== 'running') needTap();
     try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch {}

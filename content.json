@@ -276,6 +276,68 @@
     "done": "You finished the lesson! Here is your sticker.",
     "new_place": "Hooray! A new part of the garden is open!",
     "trace": "Can you trace the letter with your finger?",
-    "trace_more": "Keep going! Trace all of the letter."
+    "trace_more": "Keep going! Trace all of the letter.",
+    "n_meet": "Look! This is the number",
+    "n_count": "Let's count!",
+    "n_find": "Can you find the number",
+    "n_how": "How many can you count?",
+    "n_match": "Look at this number. Which box has this many?",
+    "n_missing": "Which number is missing?",
+    "n_order": "Tap the numbers in order. Start with number one!",
+    "n_trace": "Can you trace the number with your finger?",
+    "n_more": "Keep going! Trace all of the number."
+  },
+  "numbers": {
+    "words": {
+      "1": "one",
+      "2": "two",
+      "3": "three",
+      "4": "four",
+      "5": "five",
+      "6": "six",
+      "7": "seven",
+      "8": "eight",
+      "9": "nine",
+      "10": "ten"
+    },
+    "pics": {
+      "1": "🐳",
+      "2": "🦆",
+      "3": "🐸",
+      "4": "🦋",
+      "5": "🐠",
+      "6": "🍓",
+      "7": "🐞",
+      "8": "🐙",
+      "9": "🌻",
+      "10": "🐝"
+    },
+    "units": [
+      {
+        "name": "Duck Pond",
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "Strawberry Patch",
+        "nums": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "name": "Bee Meadow",
+        "nums": [
+          7,
+          8,
+          9,
+          10
+        ]
+      }
+    ]
   }
 }
