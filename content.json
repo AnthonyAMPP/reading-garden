@@ -256,6 +256,34 @@
     "bat": "🦇",
     "bin": "🗑️"
   },
+  "oral_blend": [
+    "cat",
+    "dog",
+    "pig",
+    "sun",
+    "hat",
+    "hen",
+    "bus",
+    "bed",
+    "leg",
+    "pen",
+    "pan",
+    "map",
+    "man",
+    "mug",
+    "nut",
+    "bat",
+    "log",
+    "cup",
+    "cap",
+    "rat",
+    "net",
+    "bin",
+    "tap",
+    "pot",
+    "bag",
+    "can"
+  ],
   "prompts": {
     "hello": "Hello Theo! Let's play a reading game.",
     "meet": "Listen! This letter says",
@@ -285,7 +313,13 @@
     "n_missing": "Which number is missing?",
     "n_order": "Tap the numbers in order. Start with number one!",
     "n_trace": "Can you trace the number with your finger?",
-    "n_more": "Keep going! Trace all of the number."
+    "n_more": "Keep going! Trace all of the number.",
+    "warm": "Let's remember our sounds!",
+    "ob_listen": "Listen to my sounds!",
+    "tomorrow": "This one opens tomorrow. Let's practise instead!",
+    "sleep": "The garden is sleeping now. Come back tomorrow!",
+    "your_turn": "Your turn! Tap the one you think.",
+    "locked": "Not yet! That stone is still growing."
   },
   "numbers": {
     "words": {
