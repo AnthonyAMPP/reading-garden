@@ -335,7 +335,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   <div class="gp-top"><h2 id="gp-title" style="margin:0;font-family:var(--display);font-weight:600;font-size:24px">Grown-ups</h2><button class="gp-btn primary" id="gp-close-top">Back to the garden</button></div>
   <div class="gp gp-wrap">
     <p>Each lesson is about three minutes. It starts with a quick warm-up of one or two sounds Theo has met before (the shaky ones come back first), then he meets the new sound, finds it, hears which picture starts with it, traces it and finishes with a listening blend: he hears the sounds of a word and taps the picture. Theo learns one new sound a day; if he wants more, he practises the sounds he already knows. The letter order follows UK phonics (s a t p, i n m d, g o c k, e u r, h b f l), the same order Theo will meet at school.</p>
-    <p>Numbers has its own path, open from the start. It links counting to the written number: count the animals and see the number, find it, trace it, count a group, then park that many cars in the car park. Reviews add matching a number to a group, spotting a missing number and tapping numbers in order. It goes 1 to 3, 4 to 6 and 7 to 10, then the teen numbers 11 to 15 and 16 to 20, shown as a full frame of ten and some more, so Theo learns to count on from ten.</p>
+    <p>Numbers has its own path, open from the start. It links counting to the written number: count the animals and see the number, find it, trace it, count a group, match the number to a group, then park that many cars in the car park. Reviews add spotting a missing number and tapping numbers in order. It goes 1 to 3, 4 to 6 and 7 to 10, then the teen numbers 11 to 15 and 16 to 20, shown as a full frame of ten and some more, so Theo learns to count on from ten.</p>
     <p>Stars: every finished lesson earns at least one star, and more when Theo gets answers right first time (three stars when at least four in five are right first time, two when at least half are). Playing a lesson again can only add stars, never take them away, and Theo only ever sees the stars he has earned. Stars unlock presents for Ruby, his car friend, in Ruby's garage (tap the star count on the map). They never open or hold back any lesson.</p>
     <section class="gp" style="padding:0;gap:10px">
       <h3>Child lock</h3>
@@ -422,7 +422,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       <p id="gp-note" hidden></p>
     </section>
     <div class="gp-actions"><button class="gp-btn primary" id="gp-close">Back to the garden</button></div>
-    <p style="font-size:13px">Version 20 Dec 2026 (14)</p>
+    <p style="font-size:13px">Version 20 Dec 2026 (15)</p>
   </div>
 </dialog>
 
@@ -655,7 +655,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   function activitiesFor(lesson) {
     if (lesson.kind === 'num') {
       const few = lesson.pool.length < 4 ? 1 : 2;
-      return [numAct('nmeet', lesson.n), numAct('nfind', lesson.n, lesson.pool, few), numAct('ntrace', lesson.n), numAct('nhow', lesson.n, lesson.pool, few), numAct('npark', lesson.n)];   // reviews keep nmatch
+      return [numAct('nmeet', lesson.n), numAct('nfind', lesson.n, lesson.pool, few), numAct('ntrace', lesson.n), numAct('nhow', lesson.n, lesson.pool, few), numAct('nmatch', lesson.n, lesson.pool, few), numAct('npark', lesson.n)];   // match reads the number with no voice help; the car park builds it
     }
     if (lesson.kind === 'nummix') {
       const ns = shuffle(lesson.nums), g = i => ns[i % ns.length], teen = lesson.nums[0] > 10;
