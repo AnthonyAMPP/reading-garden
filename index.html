@@ -251,7 +251,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       <p id="gp-note" hidden></p>
     </section>
     <div class="gp-actions"><button class="gp-btn primary" id="gp-close">Back to the garden</button></div>
-    <p style="font-size:13px">Version 18 Dec 2026 (11)</p>
+    <p style="font-size:13px">Version 18 Dec 2026 (12)</p>
   </div>
 </dialog>
 
@@ -628,9 +628,9 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       hearAgain();
     } else if (a.t === 'trace') {
       stage.innerHTML = `<div class="trace-card" id="tcard"><canvas id="tc" aria-label="Trace the letter ${a.L}"></canvas></div>`;
-      hearAgain = () => say(['trace', 300, 's:' + a.L]);
-      runTrace(a.L, $('#tcard'), $('#tc'));
-      hearAgain();
+      const ask = ['trace', 300, 's:' + a.L];
+      hearAgain = () => say([...ask, 300, 'green_dot']);
+      runTrace(a.L, $('#tcard'), $('#tc'), 's:' + a.L, 'trace_more', ask);   // plays its own "Watch me first!" intro
     } else if (a.t === 'blend') {
       const opts = shuffle([a.w, ...a.opts]);
       stage.innerHTML = `<div class="blend-row" id="row">${a.w.split('').map(ch => `<span>${ch}</span>`).join('')}</div>
@@ -763,63 +763,260 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       });
     } else if (a.t === 'ntrace') {
       stage.innerHTML = `<div class="trace-card" id="tcard"><canvas id="tc" aria-label="Trace the number ${a.n}"></canvas></div>`;
-      hearAgain = () => say(['n_trace', 250, N]);
-      runTrace(String(a.n), $('#tcard'), $('#tc'), N, 'n_more');
+      const ask = ['n_trace', 250, N];
+      hearAgain = () => say([...ask, 300, 'green_dot']);
+      runTrace(String(a.n), $('#tcard'), $('#tc'), N, 'n_more', ask);
+      return;
     }
     hearAgain();
   }
-  /* Tracing: the letter is drawn faint; the finger paints over it. Done at ~55% of the letter area, or a third after four strokes. */
-  async function runTrace(L, card, cv, sound = 's:' + L, more = 'trace_more') {
-    try { await document.fonts.load('700 100px Andika'); } catch {}
+  /* Tracing, "follow the star": each letter/number is a list of strokes (UK print formation). A star shows the way first,
+     then Theo follows it from the green dot; ink is drawn exactly along the path up to his progress. */
+  /* STROKES:begin */
+  // Glyph coordinates: x right, y up, baseline y=0, x-height 1 (letters), digits 2 tall. Each stroke is a dense polyline.
+  const STROKES = (() => {
+    const R = Math.PI / 180;
+    const arc = (cx, cy, rx, ry, a0, a1) => {   // degrees, anticlockwise when a1 > a0
+      const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3));
+      return Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * R; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+    };
+    const bez = (p0, c1, c2, p3) => Array.from({ length: 25 }, (_, i) => { const t = i / 24, u = 1 - t; return [0, 1].map(k => u * u * u * p0[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * p3[k]); });
+    const P = (...pts) => pts;                      // straight segments through the points
+    const S = (...parts) => ({ p: parts.flat(1) }); // one stroke from joined parts
+    const D = (x, y) => ({ dot: true, p: [[x, y]] });
+    const stem = (y0, y1, x = .1) => S(P([x, y0], [x, y1]));
+    const bowl = () => S(P([.1, .35], [.1, .5]), arc(.5, .5, .4, .5, 180, -175));
+    return {
+      s: [S(arc(.45, .75, .33, .25, 30, 270), arc(.45, .25, .37, .25, 90, -150))],
+      a: [S(arc(.45, .5, .4, .5, 50, 360)), stem(1, 0, .85)],
+      t: [S(P([.38, 1.4], [.38, .3]), arc(.63, .3, .25, .3, 180, 315)), S(P([.08, 1], [.7, 1]))],
+      p: [stem(1, -.7), bowl()],
+      i: [S(P([.3, 1], [.3, 0])), D(.3, 1.45)],
+      n: [stem(1, 0), S(P([.1, .35], [.1, .6]), arc(.45, .6, .35, .4, 180, 0), P([.8, .6], [.8, 0]))],
+      m: [stem(1, 0), S(P([.1, .35], [.1, .6]), arc(.35, .6, .25, .4, 180, 0), P([.6, .6], [.6, 0])), S(P([.6, .35], [.6, .6]), arc(.85, .6, .25, .4, 180, 0), P([1.1, .6], [1.1, 0]))],
+      d: [S(arc(.45, .5, .4, .5, 50, 360)), stem(1.7, 0, .85)],
+      g: [S(arc(.45, .5, .4, .5, 50, 360)), S(P([.85, 1], [.85, -.25]), arc(.45, -.25, .4, .45, 0, -155))],
+      o: [S(arc(.5, .5, .4, .5, 65, 425))],
+      c: [S(arc(.5, .5, .4, .5, 45, 315))],
+      k: [stem(1.7, 0), S(P([.75, 1], [.1, .35])), S(P([.3, .55], [.8, 0]))],
+      e: [S(P([.1, .5], [.9, .5]), arc(.5, .5, .4, .5, 0, 325))],
+      u: [S(P([.1, 1], [.1, .4]), arc(.45, .4, .35, .4, 180, 360), P([.8, .4], [.8, 1])), S(P([.8, 1], [.8, 0]))],
+      r: [stem(1, 0), S(P([.1, .35], [.1, .6]), arc(.45, .6, .35, .4, 180, 50))],
+      h: [stem(1.7, 0), S(P([.1, .35], [.1, .6]), arc(.45, .6, .35, .4, 180, 0), P([.8, .6], [.8, 0]))],
+      b: [stem(1.7, 0), bowl()],
+      f: [S(arc(.7, 1.4, .28, .3, 10, 180), P([.42, 1.4], [.42, 0])), S(P([.08, 1], [.8, 1]))],
+      l: [stem(1.7, 0, .2)],
+      1: [S(P([.12, 1.62], [.5, 2], [.5, 0]))],
+      2: [S(arc(.5, 1.5, .45, .5, 155, -35), bez([.87, 1.21], [.7, .8], [.35, .4], [.05, 0]), P([.05, 0], [1, 0]))],
+      3: [S(arc(.5, 1.5, .4, .5, 150, -90), arc(.5, .5, .45, .5, 90, -150))],
+      4: [S(P([.7, 2], [.05, .65], [1, .65])), S(P([.7, 2], [.7, 0]))],
+      5: [S(P([.27, 2], [.19, 1.24]), arc(.48, .68, .5, .68, 125, -150)), S(P([.27, 2], [.9, 2]))],
+      6: [S(bez([.8, 1.97], [.4, 1.85], [.1, 1.3], [.08, .7]), arc(.5, .7, .42, .7, 180, 520))],
+      7: [S(P([.05, 2], [.95, 2], [.35, 0]))],
+      8: [S(arc(.5, 1.5, .38, .5, 90, 270), arc(.5, .5, .45, .5, 90, -270), arc(.5, 1.5, .38, .5, 270, 450))],
+      9: [S(arc(.5, 1.45, .42, .55, 60, 360), bez([.92, 1.45], [.92, .5], [.7, 0], [.2, .2]))],
+      10: [S(P([.05, 1.62], [.33, 1.95], [.33, 0])), S(arc(.95, 1, .42, 1, 85, 445))]
+    };
+  })();
+  // Fit a glyph into a W x H card (about 70% of it), resample every stroke at even `step` px.
+  function strokeLayout(key, W, H, step) {
+    const gl = STROKES[key], all = gl.flatMap(s => s.p);
+    const xs = all.map(p => p[0]), ys = all.map(p => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const sc = Math.min(.7 * H / Math.max(y1 - y0, .3), .72 * W / Math.max(x1 - x0, .3));
+    const X = x => W / 2 + (x - (x0 + x1) / 2) * sc, Y = y => H / 2 - (y - (y0 + y1) / 2) * sc;
+    const strokes = gl.map(st => {
+      const raw = st.p.map(p => [X(p[0]), Y(p[1])]);
+      if (st.dot) return { dot: true, pts: raw, cum: [0], len: 0, step: 1 };
+      const rc = [0]; for (let i = 1; i < raw.length; i++) rc.push(rc[i - 1] + Math.hypot(raw[i][0] - raw[i - 1][0], raw[i][1] - raw[i - 1][1]));
+      const len = rc[rc.length - 1], n = Math.max(2, Math.round(len / step)), pts = [], cum = []; let j = 0;
+      for (let i = 0; i <= n; i++) {
+        const d = len * i / n; while (j < raw.length - 2 && rc[j + 1] < d) j++;
+        const t = (rc[j + 1] - rc[j]) ? (d - rc[j]) / (rc[j + 1] - rc[j]) : 0;
+        pts.push([raw[j][0] + (raw[j + 1][0] - raw[j][0]) * t, raw[j][1] + (raw[j + 1][1] - raw[j][1]) * t]); cum.push(d);
+      }
+      return { pts, cum, len, step: len / n };
+    });
+    return { strokes, baseY: Y(0), scale: sc };
+  }
+  /* STROKES:end */
+  async function runTrace(L, card, cv, sound = 's:' + L, more = 'trace_more', ask = ['trace', 300, 's:' + L]) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2), W = card.clientWidth, H = card.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr;
-    const g = cv.getContext('2d'); g.scale(dpr, dpr);
-    // size each letter to fill ~70% of the card (a lowercase "a" is far shorter than "l" at the same font size)
-    g.font = '700 100px Andika, sans-serif';
-    const m0 = g.measureText(L);
-    const fontPx = Math.floor(100 * Math.min(H * 0.7 / (m0.actualBoundingBoxAscent + m0.actualBoundingBoxDescent), W * 0.72 / (m0.actualBoundingBoxRight + m0.actualBoundingBoxLeft)));
-    const brush = Math.max(24, W * 0.11);
-    const place = c => {
-      c.font = `700 ${fontPx}px Andika, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-      const m = c.measureText(L);
-      const x = (W - (m.actualBoundingBoxRight + m.actualBoundingBoxLeft)) / 2 + m.actualBoundingBoxLeft;
-      const y = (H + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      return [x, y];
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const lay = strokeLayout(L, W, H, Math.max(2, W / 120)), ST = lay.strokes, n = ST.length;
+    const tol = W * 0.13, road = W * 0.12, ink = W * 0.075, look = W * 0.2, back = W * 0.06, starR = road * 0.46;
+    let si = 0, s = 0, won = false, busy = true, down = false, locked = false, demo = null, prev = null, hist = [], along = false;
+    let lastProg = performance.now(), lastNag = 0;
+    const replays = ST.map(() => 0), trail = [], sparks = [];
+    const posAt = (st, d) => {
+      if (st.dot) return [st.pts[0][0], st.pts[0][1], 0];
+      d = Math.max(0, Math.min(d, st.len)); const p = st.pts, c = st.cum;
+      let i = Math.min(Math.floor(d / st.step), p.length - 2); while (i > 0 && c[i] > d) i--; while (i < p.length - 2 && c[i + 1] < d) i++;
+      const t = (d - c[i]) / ((c[i + 1] - c[i]) || 1), dx = p[i + 1][0] - p[i][0], dy = p[i + 1][1] - p[i][1];
+      return [p[i][0] + dx * t, p[i][1] + dy * t, Math.atan2(dy, dx)];
     };
-    // target points: a grid sampled inside the letter shape
-    const off = document.createElement('canvas'); off.width = W; off.height = H;
-    const o = off.getContext('2d'); const [x0, y0] = place(o); o.fillText(L, x0, y0);
-    const data = o.getImageData(0, 0, W, H).data, pts = [], stepPx = 6;
-    for (let y = 0; y < H; y += stepPx) for (let x = 0; x < W; x += stepPx) if (data[(y * W + x) * 4 + 3] > 128) pts.push([x, y, false]);
-    let covered = 0, won = false, last = null, lastNag = 0, tries = 0;
-    const drawGuide = (color) => {
-      g.clearRect(0, 0, W, H);
-      const [x, y] = place(g);
-      g.fillStyle = color; g.fillText(L, x, y);
-      g.setLineDash([3, 9]); g.lineWidth = 3; g.strokeStyle = '#b9ae96'; g.strokeText(L, x, y); g.setLineDash([]);
+    // draw stroke st up to arc length `upTo` as a rounded line (a dot stroke is a filled circle)
+    const strokeIt = (st, upTo, lw, col, dash) => {
+      if (st.dot) { if (upTo > 0) { g.fillStyle = col; g.beginPath(); g.arc(st.pts[0][0], st.pts[0][1], lw / 2, 0, 7); g.fill(); } return; }
+      if (upTo <= 0) return;
+      g.beginPath(); g.moveTo(st.pts[0][0], st.pts[0][1]);
+      for (let i = 1; i < st.pts.length && st.cum[i] <= upTo; i++) g.lineTo(st.pts[i][0], st.pts[i][1]);
+      if (upTo < st.len) { const e = posAt(st, upTo); g.lineTo(e[0], e[1]); }
+      g.lineWidth = lw; g.strokeStyle = col; g.setLineDash(dash || []); g.stroke(); g.setLineDash([]);
     };
-    drawGuide('#ece6d8');
-    const paint = (x, y) => {
-      g.strokeStyle = 'rgba(255, 122, 107, .9)'; g.lineWidth = brush; g.lineCap = 'round'; g.lineJoin = 'round';
-      g.beginPath(); g.moveTo(last ? last[0] : x, last ? last[1] : y); g.lineTo(x, y); g.stroke();
-      last = [x, y];
-      const r2 = (brush * 0.75) ** 2;
-      for (const p of pts) if (!p[2] && (p[0] - x) ** 2 + (p[1] - y) ** 2 < r2) { p[2] = true; covered++; }
+    const drawStar = (x, y, r, now) => {
+      const k = 1 + .06 * Math.sin(now / 200); r *= k;
+      g.save(); g.translate(x, y); g.rotate(Math.sin(now / 400) * .12);
+      g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .5 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      g.closePath(); g.fillStyle = '#ffc93c'; g.strokeStyle = '#e8a317'; g.lineWidth = 3; g.lineJoin = 'round'; g.fill(); g.stroke();
+      g.fillStyle = '#5b3a1a'; g.beginPath(); g.arc(-r * .2, -r * .05, r * .07, 0, 7); g.arc(r * .2, -r * .05, r * .07, 0, 7); g.fill();
+      g.beginPath(); g.arc(0, r * .08, r * .2, .2, Math.PI - .2); g.lineWidth = 2; g.strokeStyle = '#5b3a1a'; g.stroke();
+      g.restore();
+    };
+    const frame = now => {
+      if (!cv.isConnected) return;
+      g.clearRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.setLineDash([2, 12]); g.lineWidth = 3; g.strokeStyle = '#d9d2c3'; g.beginPath(); g.moveTo(W * .08, lay.baseY); g.lineTo(W * .92, lay.baseY); g.stroke(); g.setLineDash([]);
+      const cur = demo ? demo.si : si, upto = demo ? demo.s : s;
+      ST.forEach((st, k) => strokeIt(st, Infinity, road, won ? '#d9f2d2' : k > cur ? '#f5f1e6' : '#ece6d8'));
+      if (!won) ST.forEach((st, k) => strokeIt(st, Infinity, 3, k > cur ? '#e3dccb' : '#bfb49a', [3, 9]));
+      const col = won ? '#74b85a' : 'rgba(255,122,107,.92)';
+      ST.forEach((st, k) => { if (k < cur) strokeIt(st, Infinity, ink, col); });
+      if (cur < n) strokeIt(ST[cur], upto, ink, col);
+      if (cur < n && !won) {
+        const st = ST[cur];
+        if (!st.dot) {   // direction chevrons ahead of the star
+          const gap = Math.min(W * .13, st.len / 3); g.strokeStyle = 'rgba(76,175,80,.85)'; g.lineWidth = 4;
+          for (let d = gap * .55; d < st.len - road * .3; d += gap) if (d > upto + road * .5) {
+            const [x, y, a] = posAt(st, d), c = road * .2;
+            g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(-c, -c); g.lineTo(c * .6, 0); g.lineTo(-c, c); g.stroke(); g.restore();
+          }
+        }
+        if (!demo && (s === 0 || st.dot)) {   // pulsing green start dot
+          const [x, y] = posAt(st, 0), r = road * (.58 + .07 * Math.sin(now / 260));
+          g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = '#4caf50'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke();
+        }
+      }
+      while (trail.length && (trail[0] === null || now - trail[0][2] > 600)) trail.shift();
+      g.lineWidth = ink * .6; g.setLineDash([]);
+      for (let i = 1; i < trail.length; i++) if (trail[i] && trail[i - 1]) {
+        g.strokeStyle = `rgba(255,122,107,${Math.max(0, .45 * (1 - (now - trail[i][2]) / 500))})`;
+        g.beginPath(); g.moveTo(trail[i - 1][0], trail[i - 1][1]); g.lineTo(trail[i][0], trail[i][1]); g.stroke();
+      }
+      if (cur < n && !won && !(ST[cur].dot && !demo)) {
+        const [x, y] = posAt(ST[cur], upto); drawStar(x, y - (demo ? demo.hop * road : 0), starR, now);
+      } else if (cur < n && !won) { const [x, y] = posAt(ST[cur], 0); drawStar(x, y - road * .05, starR * .9, now); }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i], a = now - p.t; if (a > 650) { sparks.splice(i, 1); continue; }
+        g.globalAlpha = 1 - a / 650; g.fillStyle = p.c; g.beginPath(); g.arc(p.x + p.vx * a, p.y + p.vy * a + .0003 * a * a, 1 + 4 * (1 - a / 650), 0, 7); g.fill(); g.globalAlpha = 1;
+      }
+      if (!busy && !won && now - lastProg > 6000) idle();
+      requestAnimationFrame(frame);
+    };
+    const tween = (dur, fn) => new Promise(res => {
+      const t0 = performance.now();
+      const f = () => { if (!cv.isConnected) return res(false); const k = Math.min(1, (performance.now() - t0) / dur); fn(k); k < 1 ? requestAnimationFrame(f) : res(true); };
+      requestAnimationFrame(f);
+    });
+    const playDemo = async (k, keep) => {
+      const st = ST[k]; demo = { si: k, s: 0, hop: 0 };
+      const ok = await tween(st.dot ? 800 : Math.min(1500, 700 + st.len / W * 700), t => {
+        if (st.dot) { demo.s = t > .5 ? 1 : 0; demo.hop = Math.abs(Math.sin(t * Math.PI * 2)) * .6; }
+        else demo.s = st.len * (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t));
+      });
+      if (!ok) return false;
+      if (!keep) demo = null;
+      return true;
+    };
+    const sparkle = (x, y) => { const t = performance.now(); for (let i = 0; i < 14; i++) { const a = Math.random() * 6.3, v = .05 + .1 * Math.random(); sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t, c: ['#ffc93c', '#ff7a6b', '#74b85a'][i % 3] }); } };
+    const complete = () => {
+      const st = ST[si], e = posAt(st, st.len); sparkle(e[0], e[1]); chime();
+      si++; s = 0; locked = false; hist.length = 0; lastProg = performance.now();
+      if (si >= n) finish();
+    };
+    const finish = async () => {
+      won = true; card.classList.add('won');
+      await say([sound, 300, sound]); await praise(); if (cv.isConnected) advance();
+    };
+    // nothing for 6 s: the star shows the current stroke again; after three replays the stroke completes for him
+    const idle = async () => {
+      busy = true; locked = false; const k = si, auto = replays[k] >= 3;
+      if (!auto) { replays[k]++; if (performance.now() - lastNag > 6000) { lastNag = performance.now(); say([more]); } }
+      if (!await playDemo(k)) return;
+      busy = false; lastProg = performance.now();
+      if (auto && !won && si === k) complete();
+    };
+    // arc length of the path point nearest the finger, looking a little behind and well ahead of the star (null: off the path)
+    const footAt = (x, y) => {
+      const st = ST[si], p = st.pts, i0 = Math.max(0, Math.floor((s - W * .12) / st.step)), i1 = Math.min(p.length - 1, Math.ceil((s + W * .4) / st.step));
+      let bi = -1, bd = tol * tol; for (let i = i0; i <= i1; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+      return bi < 0 ? null : st.cum[bi];
+    };
+    const near = (x, y, p, r) => (x - p[0]) ** 2 + (y - p[1]) ** 2 <= r * r;
+    // one finger sample after moving `step` px: the star only advances while the finger stays within tolerance of the path just ahead of it
+    const touch = (x, y, step) => {
+      const st = ST[si], now = performance.now();
+      if (!locked) { if (near(x, y, posAt(st, s), tol * (hist.length < 2 ? 1.15 : .6))) locked = true; }
+      if (locked) {
+        const p = st.pts, i0 = Math.max(0, Math.floor((s - back) / st.step)), i1 = Math.min(p.length - 1, Math.ceil((s + look) / st.step));
+        let bi = -1, bd = tol * tol;
+        for (let i = i0; i <= i1; i++) { const d = (p[i][0] - x) ** 2 + (p[i][1] - y) ** 2; if (d < bd) { bd = d; bi = i; } }
+        if (bi >= 0 && st.cum[bi] < s - W * .12) locked = false;   // clearly going back: touch the star to carry on
+        else if (bi < 0) locked = false;
+        else {
+          if (along && st.cum[bi] > s) { s = Math.min(st.cum[bi], s + step * 1.6 + 2); lastProg = now; }
+          // done at 92%, or when he is well along and his finger is at the end (small fingers stop a little short)
+          if (s >= st.len * .92 || (s >= st.len * .75 && near(x, y, st.pts[st.pts.length - 1], tol * .8))) { complete(); return; }
+        }
+      }
+      if (!locked) trail.push([x, y, now]);
     };
     const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-    let down = false;
-    cv.addEventListener('pointerdown', e => { if (won) return; down = true; last = null; cv.setPointerCapture(e.pointerId); paint(...pos(e)); });
-    cv.addEventListener('pointermove', e => { if (down && !won) paint(...pos(e)); });
-    const lift = async () => {
-      if (!down || won) return; down = false; last = null;
-      const frac = covered / pts.length; tries++;
-      // forgiving for small fingers: ~55% of the letter, or a good go after a few strokes
-      if (frac >= 0.55 || (tries >= 4 && frac >= 0.33)) {
-        won = true; drawGuide('#74b85a'); card.classList.add('won');
-        await say([sound, 300, sound]); await praise(); if (cv.isConnected) advance();
-      } else if (frac > 0.1 && Date.now() - lastNag > 6000) { lastNag = Date.now(); say([more]); }
-    };
+    cv.addEventListener('pointerdown', e => {
+      e.preventDefault(); if (busy || won) return;
+      down = true; locked = false; hist.length = 0; trail.push(null); try { cv.setPointerCapture(e.pointerId); } catch {}
+      const [x, y] = pos(e); prev = [x, y]; if (!ST[si].dot) hist.push([x, y, footAt(x, y)]);
+      if (ST[si].dot) { if (near(x, y, ST[si].pts[0], tol * 1.2)) complete(); else trail.push([x, y, performance.now()]); return; }
+      touch(x, y, 0);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!down) return; if (busy || won || ST[si].dot) { prev = null; return; }
+      const evs = e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e];
+      for (const ev of evs) {
+        if (busy || won) break;
+        const [x, y] = pos(ev); if (!prev) prev = [x, y];
+        // a steady move along the path counts; jiggling about (a scribble) does not. Judged in path space (arc length of the nearest path point),
+        // so bends and sparse samples do not matter: over the last few real samples the finger must have kept moving forward along the path
+        const l0 = hist[hist.length - 1];
+        if (!l0 || Math.hypot(x - l0[0], y - l0[1]) >= 3) { hist.push([x, y, footAt(x, y)]); if (hist.length > 5) hist.shift(); }
+        along = false;
+        if (hist.length >= 3 && !ST[si].dot) {
+          let tl = 0, ok = hist[0][2] !== null;
+          for (let i = 1; i < hist.length && ok; i++) { tl += Math.hypot(hist[i][0] - hist[i - 1][0], hist[i][1] - hist[i - 1][1]); ok = hist[i][2] !== null && hist[i][2] >= hist[i - 1][2] - 6; }
+          along = ok && hist[hist.length - 1][2] - hist[0][2] >= tl * .6;
+        }
+        // ...or the plain version: a straight run that heads where the path goes just ahead of the star (copes with a wobble that swings between neighbouring parts of the path)
+        if (!along && hist.length >= 5) {
+          let tl = 0; for (let i = 1; i < hist.length; i++) tl += Math.hypot(hist[i][0] - hist[i - 1][0], hist[i][1] - hist[i - 1][1]);
+          const a0 = hist[0], b0 = hist[hist.length - 1], net = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]), c0 = posAt(ST[si], s), c1 = posAt(ST[si], s + W * .1), tg = Math.atan2(c1[1] - c0[1], c1[0] - c0[0]);
+          along = net >= tl * .7 && ((b0[0] - a0[0]) * Math.cos(tg) + (b0[1] - a0[1]) * Math.sin(tg)) >= net * .45;
+        }
+        const d = Math.hypot(x - prev[0], y - prev[1]), k = Math.max(1, Math.ceil(d / 5));
+        for (let j = 1; j <= k; j++) { if (ST[si].dot) break; touch(prev[0] + (x - prev[0]) * j / k, prev[1] + (y - prev[1]) * j / k, d / k); if (busy || won) break; }
+        prev = [x, y];
+      }
+    });
+    const lift = () => { down = false; locked = false; prev = null; hist.length = 0; trail.push(null); };
     cv.addEventListener('pointerup', lift); cv.addEventListener('pointercancel', lift);
+    cv.rgState = () => ({ si, n, s, won, busy, locked, W, H, tol, strokes: ST.map(t => ({ pts: t.pts, len: t.len, dot: !!t.dot })) });
+    requestAnimationFrame(frame);
+    // watch me first: the star draws every stroke in order while "Watch me first!" plays, then the usual prompt
+    const watching = say(['watch']);
+    for (let k = 0; k < n; k++) { if (!await playDemo(k, true)) return; await wait(350); if (!cv.isConnected) return; }
+    demo = null; await watching; if (!cv.isConnected) return;
+    busy = false; lastProg = performance.now();
+    await say([...ask, 300, 'green_dot']); lastProg = performance.now();
   }
   // opts.errorless (letters only): chime on a right tap; a wrong tile fades out and the last one left glows
   function bindChoices(isRight, react, opts = {}) {
