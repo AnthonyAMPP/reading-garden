@@ -321,7 +321,22 @@
     "tomorrow": "This one opens tomorrow. Let's practise instead!",
     "sleep": "The garden is sleeping now. Come back tomorrow!",
     "your_turn": "Your turn! Tap the one you think.",
-    "locked": "Not yet! That stone is still growing."
+    "locked": "Not yet! That stone is still growing.",
+    "teen_11": "Ten and one more is eleven.",
+    "teen_12": "Ten and two more is twelve.",
+    "teen_13": "Ten and three more is thirteen.",
+    "teen_14": "Ten and four more is fourteen.",
+    "teen_15": "Ten and five more is fifteen.",
+    "teen_16": "Ten and six more is sixteen.",
+    "teen_17": "Ten and seven more is seventeen.",
+    "teen_18": "Ten and eight more is eighteen.",
+    "teen_19": "Ten and nine more is nineteen.",
+    "teen_20": "Ten and ten more is twenty.",
+    "n_count_on": "Here are ten. Now let's count on!",
+    "n_order_at": "Tap the numbers in order. Start with number",
+    "ispy": "I spy with my little eye, something beginning with",
+    "book": "Here are all your stickers! Tap one to hear it.",
+    "all_done": "That's all for today. Well done, Theo! Time to rest now."
   },
   "numbers": {
     "words": {
@@ -334,7 +349,17 @@
       "7": "seven",
       "8": "eight",
       "9": "nine",
-      "10": "ten"
+      "10": "ten",
+      "11": "eleven",
+      "12": "twelve",
+      "13": "thirteen",
+      "14": "fourteen",
+      "15": "fifteen",
+      "16": "sixteen",
+      "17": "seventeen",
+      "18": "eighteen",
+      "19": "nineteen",
+      "20": "twenty"
     },
     "pics": {
       "1": "🐳",
@@ -346,7 +371,17 @@
       "7": "🐞",
       "8": "🐙",
       "9": "🌻",
-      "10": "🐝"
+      "10": "🐝",
+      "11": "🐥",
+      "12": "🍪",
+      "13": "🐌",
+      "14": "🍋",
+      "15": "🐢",
+      "16": "🦀",
+      "17": "🍩",
+      "18": "🐛",
+      "19": "🍒",
+      "20": "⭐"
     },
     "units": [
       {
@@ -372,6 +407,26 @@
           8,
           9,
           10
+        ]
+      },
+      {
+        "name": "Cherry Orchard",
+        "nums": [
+          11,
+          12,
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "name": "Rainbow Bridge",
+        "nums": [
+          16,
+          17,
+          18,
+          19,
+          20
         ]
       }
     ]

@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -42,6 +42,7 @@
   color-scheme: light;
 }
 html, body, #app { height: 100%; }
+html.locked, html.locked body { touch-action: manipulation; overscroll-behavior: none; }
 body {
   margin: 0; background: var(--sky); color: var(--ink);
   font-family: var(--letter); font-size: 17px;
@@ -58,9 +59,13 @@ button:focus-visible { outline: 4px solid var(--plum); outline-offset: 4px; }
 .map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 760px; margin: 0 auto; }
 .map-head h1 { font-family: var(--display); font-weight: 600; font-size: clamp(28px, 5vw, 44px); margin: 0; line-height: 1.05; text-wrap: balance; }
 .map-head h1 span { color: var(--grass-deep); }
+button.sticker-jar { color: inherit; }
 .sticker-jar { display: flex; align-items: center; gap: 8px; background: var(--stone); border-radius: 999px; padding: 8px 16px 8px 10px; box-shadow: 0 3px 0 var(--stone-edge); font-family: var(--display); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .sticker-jar i { font-style: normal; font-size: 28px; }
 .start-wrap { max-width: 760px; margin: 18px auto 6px; display: flex; justify-content: center; }
+.grownups.padlock { padding: 0; width: 48px; height: 48px; justify-content: center; font-size: 22px; opacity: .85; position: fixed; }
+.grownups.padlock .ring { position: absolute; inset: 2px; width: 44px; height: 44px; }
+.grownups.padlock.holding .ring .fg { transition-duration: 3s; }
 .big-go { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 4.5vw, 36px); background: var(--petal); color: #fff; padding: 18px 40px; border-radius: 999px; box-shadow: 0 6px 0 #c8503f; display: flex; align-items: center; gap: 14px; }
 .big-go:active { transform: translateY(4px); box-shadow: 0 2px 0 #c8503f; }
 .big-go svg { width: 34px; height: 34px; }
@@ -173,6 +178,15 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 .things { display: grid; grid-template-columns: repeat(var(--cols), auto); gap: .16em; justify-content: center; line-height: 1.15; }
 .things span { padding: .06em; border-radius: .3em; transition: background .15s, transform .15s; }
 .things span.lit { background: var(--sun); transform: scale(1.08); }
+.tens { display: flex; flex-wrap: wrap; justify-content: center; gap: .5em; }
+.tf { display: grid; grid-template-columns: repeat(5, 1.15em); grid-auto-rows: 1.15em; border: 3px solid var(--stone-edge); border-radius: .3em; background: #fff; line-height: 1; }
+.tf > span, .tf > i { display: grid; place-items: center; border-radius: .3em; transition: background .15s, transform .15s; }
+.tf > i { width: .5em; height: .5em; margin: auto; border-radius: 50%; background: #e3dccb; }
+.tf > span.lit { background: var(--sun); transform: scale(1.08); }
+.num-card .tens { font-size: clamp(28px, 8.4vmin, 52px); }
+.num-card.teen .hero-letter { font-size: clamp(84px, 20vmin, 170px); }
+.tile.box .tens { font-size: clamp(15px, 4vmin, 28px); gap: .3em; }
+.choices.two .tile.box .tens { font-size: clamp(19px, 5.4vmin, 36px); }
 .num-card .things { font-size: clamp(44px, 10vmin, 84px); }
 .num-card .things.many { font-size: clamp(38px, 8vmin, 66px); }
 .tile.box { width: clamp(100px, 28vmin, 220px); height: clamp(100px, 28vmin, 220px); padding: 0; }
@@ -183,12 +197,50 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 .choices.two .tile.box .things.many { font-size: clamp(19px, 5.2vmin, 38px); gap: .3em .18em; }
 .num-row { display: flex; gap: clamp(8px, 2vw, 18px); }
 .num-row span { min-width: 1.15em; text-align: center; font-size: clamp(54px, 13vmin, 110px); font-weight: 700; line-height: 1.1; padding: 4px; border-radius: 20px; background: var(--stone); box-shadow: 0 5px 0 var(--stone-edge); box-sizing: border-box; border: 4px solid transparent; transition: background .15s; }
+.num-row.teen span { font-size: clamp(40px, 10.5vmin, 90px); }
 .num-row span.lit { background: var(--sun); }
 .num-row span.gap { background: rgba(255,255,255,.45); box-shadow: none; border: 4px dashed var(--plum); color: transparent; }
 .num-row span.gap.filled { color: var(--ink); background: #d9f2d2; border-color: var(--good); }
 .choices.lots { --tile: clamp(74px, 17vmin, 130px); max-width: 760px; gap: clamp(10px, 2.4vw, 20px); }
+/* sticker book, finish burst */
+#book { display: flex; flex-direction: column; background: radial-gradient(120% 70% at 50% 110%, var(--grass) 0 38%, transparent 38.2%), var(--sky); padding-block: 12px 24px; }
+.book-bar h2 { font-family: var(--display); font-weight: 600; font-size: clamp(24px, 5vw, 36px); margin: 0; }
+.book-grid { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; max-width: 720px; margin: 24px auto 0; }
+.card { width: 96px; min-height: 112px; border-radius: 24px; background: var(--stone); box-shadow: 0 6px 0 var(--stone-edge); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 4px; box-sizing: border-box; }
+.card i { font-style: normal; font-size: 52px; line-height: 1.1; }
+.card b { font-size: 24px; line-height: 1; min-height: 1em; }
+.card b small { font-size: 16px; letter-spacing: .1em; }
+.card.empty { background: rgba(255,255,255,.4); box-shadow: none; border: 3px dashed var(--stone-edge); }
+.card.pop { animation: pop .45s; }
+.book-empty { text-align: center; margin: 40px auto 0; font-family: var(--display); font-size: 26px; color: var(--grass-deep); }
+.book-empty i { display: block; font-style: normal; font-size: 90px; }
+.reward { position: relative; }
+.burst { position: absolute; left: 50%; top: calc(clamp(130px, 34vmin, 240px) / 2); width: 0; height: 0; pointer-events: none; }
+.burst span { position: absolute; left: -.5em; top: -.5em; font-size: 30px; animation: fly .9s ease-out forwards; }
+@keyframes fly { from { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(.4); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * clamp(110px, 24vmin, 190px))) scale(1.1); } }
+/* child lock: all-done screen and parent gate */
+#alldone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; background: linear-gradient(180deg, #2c3a6b 0, #5b5aa8 60%, #9a8fd0 100%); color: #fff; }
+#alldone .moon { font-size: clamp(110px, 28vmin, 200px); line-height: 1; }
+#alldone .row { font-size: clamp(48px, 12vmin, 90px); letter-spacing: .2em; }
+#alldone h1 { font-family: var(--display); font-weight: 600; font-size: clamp(30px, 6vw, 52px); margin: 0; }
+#gate { position: fixed; inset: 0; z-index: 40; background: #fff; display: grid; place-items: center; padding: 16px; box-sizing: border-box; overflow-y: auto; }
+#gate[hidden] { display: none; }
+.gate-box { text-align: center; display: grid; gap: 12px; justify-items: center; }
+.gate-box h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0; }
+.gate-q { font-size: 28px; font-weight: 700; margin: 0; }
+.gate-val { font-size: 40px; font-weight: 700; letter-spacing: .3em; min-width: 3.2em; padding: 6px 16px; background: #f1f4ee; border-radius: 14px; font-variant-numeric: tabular-nums; }
+.gate-val.shake { animation: wiggle .4s; }
+.gate-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; }
+.gate-keys button { min-height: 60px; border-radius: 14px; background: #f1f4ee; font-size: 26px; font-weight: 700; }
+.gate-keys button:active { background: var(--sky); }
+.gate-keys button.back { font-size: 17px; }
+.gp-btn.sel { background: var(--plum); color: #fff; }
+.gp details { background: #f6f8f3; border-radius: 12px; padding: 10px 14px; }
+.gp summary { cursor: pointer; font-weight: 700; }
+.gp details p, .gp details ol { margin: 10px 0 0; color: var(--ink-soft); line-height: 1.5; }
+.gp details ol { padding-left: 22px; }
 .loading { display: grid; place-items: center; height: 100%; font-family: var(--display); font-size: 24px; color: var(--grass-deep); }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .burst { display: none; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media (max-width: 520px) { .stone { width: 88px; height: 76px; font-size: 40px; } .hero-card { padding: 14px 20px; gap: 12px; } }
 </style>
 
@@ -200,11 +252,61 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   </button>
 </div>
 
+<div id="gate" hidden role="dialog" aria-modal="true" aria-label="Grown-ups only">
+  <div class="gate-box">
+    <h2>Grown-ups only</h2>
+    <p class="gate-q" id="gate-q"></p>
+    <div class="gate-val" id="gate-val" aria-live="polite"></div>
+    <div class="gate-keys" id="gate-keys">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k="del" aria-label="Delete">⌫</button><button data-k="0">0</button><button data-k="back" class="back">Back</button>
+    </div>
+  </div>
+</div>
+
 <dialog id="gp" aria-labelledby="gp-title">
   <div class="gp-top"><h2 id="gp-title" style="margin:0;font-family:var(--display);font-weight:600;font-size:24px">Grown-ups</h2><button class="gp-btn primary" id="gp-close-top">Back to the garden</button></div>
   <div class="gp gp-wrap">
     <p>Each lesson is about three minutes. It starts with a quick warm-up of one or two sounds Theo has met before (the shaky ones come back first), then he meets the new sound, finds it, hears which picture starts with it, traces it and finishes with a listening blend: he hears the sounds of a word and taps the picture. Theo learns one new sound a day; if he wants more, he practises the sounds he already knows. The letter order follows UK phonics (s a t p, i n m d, g o c k, e u r, h b f l), the same order Theo will meet at school.</p>
-    <p>Numbers has its own path, open from the start. It links counting to the written number: count the animals and see the number, find it, trace it, match it to a group, spot a missing one, then tap them in order. It goes 1 to 3, 4 to 6, then 7 to 10.</p>
+    <p>Numbers has its own path, open from the start. It links counting to the written number: count the animals and see the number, find it, trace it, match it to a group, spot a missing one, then tap them in order. It goes 1 to 3, 4 to 6 and 7 to 10, then the teen numbers 11 to 15 and 16 to 20, shown as a full frame of ten and some more, so Theo learns to count on from ten.</p>
+    <section class="gp" style="padding:0;gap:10px">
+      <h3>Child lock</h3>
+      <p>Child lock keeps Theo inside the garden: the Grown-ups button becomes a small padlock that needs a long press and a sum to open, and zooming, long-press menus and swiping back are switched off. It cannot stop the Home gesture or app switching; for that, also use Guided Access (below).</p>
+      <div class="gp-actions"><button class="gp-btn" id="lock-toggle">Child lock: off</button></div>
+      <p>Session length</p>
+      <div class="gp-actions" id="lock-mins">
+        <button class="gp-btn" data-min="0">No limit</button>
+        <button class="gp-btn" data-min="5">5 min</button>
+        <button class="gp-btn" data-min="10">10 min</button>
+        <button class="gp-btn" data-min="15">15 min</button>
+        <button class="gp-btn" data-min="20">20 min</button>
+      </div>
+      <p id="lock-status"></p>
+      <div class="gp-actions"><button class="gp-btn" id="lock-restart">Start a new session</button></div>
+      <details id="ga">
+        <summary>Lock the whole iPhone or iPad to this app (Guided Access)</summary>
+        <p>The child lock keeps Theo inside the garden, but no web app can stop the Home gesture or switching apps. Guided Access, built into every iPhone and iPad, can. Use the Reading Garden icon on your Home Screen (inside the Claude app, Guided Access would lock the Claude app instead).</p>
+        <p>Set it up once:</p>
+        <ol>
+          <li>Open Settings, tap Accessibility, then tap Guided Access (under General).</li>
+          <li>Turn on Guided Access.</li>
+          <li>Tap Passcode Settings, then Set Guided Access Passcode, and enter a passcode Theo does not know. You can also turn on Face ID or Touch ID there to end sessions.</li>
+          <li>If you see Accessibility Shortcut on that screen, turn it on, so a triple-click starts Guided Access.</li>
+          <li>Optional: Time Limits lets the iPhone play a sound or speak before time runs out, and Display Auto-Lock sets how long before the screen sleeps during a session.</li>
+        </ol>
+        <p>Each time Theo plays:</p>
+        <ol>
+          <li>Open Reading Garden from the Home Screen.</li>
+          <li>Triple-click the side button. On an iPhone or iPad with a Home button, triple-click the Home button. On an iPad without one, triple-click the top button.</li>
+          <li>Tap Options at the bottom left. Leave Touch on. Turn off Volume Buttons once the volume is right. To end the session automatically, turn on Time Limit and choose the minutes. Tap Done.</li>
+          <li>Tap Start at the top right.</li>
+        </ol>
+        <p>To finish: triple-click the side button (or Home button) again, enter your passcode (or double-click and use Face ID), then tap End at the top left.</p>
+        <p>Tip: set the garden's own session length a few minutes shorter than the Guided Access time limit, so Theo hears a calm goodnight instead of the grey "Time Expired" screen.</p>
+      </details>
+    </section>
     <section class="gp" style="padding:0;gap:10px">
       <h3>How Theo is doing</h3>
       <div class="takes" id="report"></div>
@@ -222,6 +324,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
         <button class="gp-btn" data-t="meet">Meet the sound</button>
         <button class="gp-btn" data-t="find">Find the letter</button>
         <button class="gp-btn" data-t="starts">First sound</button>
+        <button class="gp-btn" data-t="ispy">I spy</button>
         <button class="gp-btn" data-t="trace">Trace</button>
         <button class="gp-btn" data-t="blend">Blend a word</button>
         <button class="gp-btn" data-t="oblend">Listen and find</button>
@@ -251,7 +354,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       <p id="gp-note" hidden></p>
     </section>
     <div class="gp-actions"><button class="gp-btn primary" id="gp-close">Back to the garden</button></div>
-    <p style="font-size:13px">Version 18 Dec 2026 (12)</p>
+    <p style="font-size:13px">Version 19 Dec 2026 (13)</p>
   </div>
 </dialog>
 
@@ -275,6 +378,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   const freshStats = () => ({ v: 1, letters: {}, blend: { oral: { seen: 0, first: 0 }, read: { seen: 0, first: 0 } } });
   const loadStats = () => { const s = store.get('rg-stats', null); return s && s.letters && s.blend && s.blend.oral && s.blend.read ? s : freshStats(); };
   let stats = loadStats(), settings = store.get('rg-settings', { daily: true });
+  if (!settings || typeof settings !== 'object') settings = { daily: true };   // hand-edited or corrupt storage must never stop the garden loading
   const saveStats = () => store.set('rg-stats', stats);
   const freshDay = () => ({ date: today(), newDone: null, practice: 0 });
   const dayNow = () => { const d = store.get('rg-day', null); return d && d.date === today() ? d : freshDay(); };
@@ -338,8 +442,8 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   // so every return from the background asks for one tap to restart sound cleanly.
   let wasHidden = false;
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { wasHidden = true; stop(); clearIdle(); ctx.suspend().catch(() => {}); }
-    else if (wasHidden && C) { wasHidden = false; if ($('#map')) renderMap(); needTap(); }   // redraw so the day gate rolls over
+    if (document.visibilityState === 'hidden') { wasHidden = true; stop(); clearIdle(); if (settings.lock && pend) flushSession(); ctx.suspend().catch(() => {}); }
+    else if (wasHidden && C) { wasHidden = false; if ($('#map') || $('#alldone')) renderMap(); needTap(); }   // redraw so the day gate rolls over (and a ended session shows goodnight)
   });
   async function load(file) {
     if (buffers[file]) return buffers[file];
@@ -403,7 +507,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 
   /* ---------- Course: units → lessons → activities ---------- */
   function picturesFor(L) {
-    const words = [C.sounds[L].kw, ...Object.keys(C.extra_pictures).filter(w => w[0] === L && w !== C.sounds[L].kw)];
+    const words = [C.sounds[L].kw, ...Object.keys(C.extra_pictures).filter(w => w[0] === L && w !== C.sounds[L].kw && w !== 'up')];   // 'up' (⬆️) is too vague for a 3-year-old to name
     return words.map(w => ({ w, pic: w === C.sounds[L].kw ? C.sounds[L].pic : C.extra_pictures[w] }));
   }
   function buildCourse() {
@@ -433,22 +537,30 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   /* numbers: wrong answers come from numbers he has met, topped up with the nearest ones */
   const MAXN = 10;
   function otherNums(n, pool, count, minGap = 1) {
-    const lookalike = x => (x === 6 && n === 9) || (x === 9 && n === 6);   // 6 and 9 only meet in reviews
+    // the range follows n, so 1-10 lessons can never show a teen; teens draw on 10 to 20
+    const teen = n > 10, lo = teen ? 10 : 1, hi = teen ? 20 : MAXN;
+    const lookalike = x => (x === 6 && n === 9) || (x === 9 && n === 6) || (x === 16 && n === 19) || (x === 19 && n === 16);   // these only meet in reviews
     const ok = x => x !== n && Math.abs(x - n) >= minGap && !lookalike(x);
-    const met = shuffle(pool.filter(ok));
-    const rest = Array.from({ length: MAXN }, (_, i) => i + 1).filter(x => ok(x) && !met.includes(x)).sort((a, b) => Math.abs(a - n) - Math.abs(b - n));
-    return met.concat(rest).slice(0, count);
+    const met = shuffle(pool.filter(x => ok(x) && x >= lo && x <= hi));
+    // for 13 the plain 3 is a good wrong answer: the 1 in front matters
+    const ones = teen && n - 10 >= 1 && ok(n - 10) && !met.includes(n - 10) ? [n - 10] : [];
+    const rest = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(x => ok(x) && !met.includes(x) && !ones.includes(x)).sort((a, b) => Math.abs(a - n) - Math.abs(b - n));
+    // 6 and 9 (and 16 and 19) never share a screen outside reviews, as target or as two wrong answers
+    const twin = { 6: 9, 9: 6, 16: 19, 19: 16 }, out = [];
+    for (const x of met.concat(ones, rest)) { if (out.length >= count) break; if (!out.includes(twin[x])) out.push(x); }
+    return out;
   }
   function numAct(t, n, pool, count = 2) {
     if (t === 'nmeet' || t === 'ntrace') return { t, n };
     if (t === 'nmatch') return { t, n, opts: otherNums(n, pool, n > 6 ? 1 : count, n > 6 ? 3 : n > 3 ? 2 : 1) };
     if (t === 'nmissing') {
-      const top = Math.max(3, ...pool), len = Math.min(4, top);
-      const from = Math.max(1, Math.min(top - len + 1, n - Math.floor(Math.random() * len)));
+      const teen = n > 10, top = Math.max(3, ...pool), len = Math.min(4, top), lo = teen ? 10 : 1;
+      const from = Math.max(lo, Math.min(top - len + 1, n - Math.floor(Math.random() * len)));
       const row = Array.from({ length: len }, (_, i) => from + i);
-      // prefer numbers he has met that aren't already showing in the row
-      const unseen = shuffle(pool.filter(x => !row.includes(x))), shown = shuffle(row.filter(x => x !== n));
-      return { t, n, row, opts: unseen.concat(shown).slice(0, count) };
+      // prefer numbers he has met that aren't already showing in the row (teens: from 10 up, then the plain n - 10)
+      const unseen = shuffle(pool.filter(x => !row.includes(x) && x >= lo)), shown = shuffle(row.filter(x => x !== n));
+      const ones = teen && !row.includes(n - 10) ? [n - 10] : [];
+      return { t, n, row, opts: [...new Set(unseen.concat(ones, shown))].slice(0, count) };
     }
     if (t === 'norder') return { t, n: Math.max(3, ...pool) };
     return { t, n, opts: otherNums(n, pool, count) };
@@ -459,9 +571,11 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       return [numAct('nmeet', lesson.n), numAct('nfind', lesson.n, lesson.pool, few), numAct('ntrace', lesson.n), numAct('nhow', lesson.n, lesson.pool, few), numAct('nmatch', lesson.n, lesson.pool, few)];
     }
     if (lesson.kind === 'nummix') {
-      const ns = shuffle(lesson.nums), g = i => ns[i % ns.length];
-      const find = { t: 'nfind', n: g(0), opts: shuffle(lesson.pool.filter(x => x !== g(0))).slice(0, 2) };
-      return [find, numAct('nhow', g(1), lesson.pool), numAct('nmatch', g(2), lesson.pool), numAct('nmissing', g(3), lesson.pool), numAct('norder', 0, lesson.pool)];
+      const ns = shuffle(lesson.nums), g = i => ns[i % ns.length], teen = lesson.nums[0] > 10;
+      // teen reviews use the teen distractor rule and count 10..15 or 15..20; 1-10 reviews keep their old path
+      const find = teen ? numAct('nfind', g(0), lesson.pool, 2) : { t: 'nfind', n: g(0), opts: shuffle(lesson.pool.filter(x => x !== g(0))).slice(0, 2) };
+      const order = teen ? { t: 'norder', from: lesson.nums[0] - 1, n: lesson.nums[lesson.nums.length - 1] } : numAct('norder', 0, lesson.pool);
+      return [find, numAct('nhow', g(1), lesson.pool), numAct('nmatch', g(2), lesson.pool), numAct('nmissing', g(3), lesson.pool), order];
     }
     const nChoices = lesson.pool.length < 4 ? 1 : 2, nOral = lesson.unit === 0 ? 1 : 2;
     if (lesson.kind === 'sound') {
@@ -479,8 +593,8 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       // pad with sounds that need review, not random ones
       const extra = pickReview(2, lesson.sounds).filter(L => lesson.pool.includes(L));
       const s = shuffle(lesson.sounds.concat(extra.length >= 2 ? extra : shuffle(lesson.pool).slice(0, 2)));
-      return s.slice(0, 6).map((L, i) => i % 2
-        ? { t: 'starts', L, pic: pick(picturesFor(L)), opts: distractors(L, lesson.pool, 2) }
+      return s.slice(0, 6).map((L, i) => i === 3 ? ispyAct(L, lesson.pool)
+        : i % 2 ? { t: 'starts', L, pic: pick(picturesFor(L)), opts: distractors(L, lesson.pool, 2) }
         : { t: 'find', L, opts: distractors(L, lesson.pool, 2) });
     }
     const ws = shuffle(lesson.words).slice(0, 3);
@@ -499,6 +613,12 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       return o;
     });
   }
+  // I spy: hear "something beginning with /s/" and tap the picture; distractors never share a first sound
+  function ispyAct(L, pool, n = pool.length < 4 ? 1 : 2) {
+    const ds = [];
+    distractors(L, pool, 6).forEach(D => { if (ds.length < n && ds.every(x => !sameSound(x, D))) ds.push(D); });
+    return { t: 'ispy', L, pic: pick(picturesFor(L)), opts: ds.map(D => pick(picturesFor(D))) };
+  }
   // listen-and-find: the target word and picture distractors that share no first sound and no vowel with it or each other
   function oblendAct(focusL, nOpts) {
     const W = C.oral_blend, f = focusL ? W.filter(w => w.includes(focusL)) : [];
@@ -514,7 +634,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     if (!ls.length) { if (!fallbackL) return null; ls = [fallbackL]; pool = LESSONS.find(l => l.kind === 'sound' && l.L === fallbackL).pool; }
     const g = i => ls[i % ls.length], n = pool.length < 4 ? 1 : 2;
     const find = L => ({ t: 'find', L, opts: distractors(L, pool, n) }), starts = L => ({ t: 'starts', L, pic: pick(picturesFor(L)), opts: distractors(L, pool, n) });
-    const out = [find(g(0)), starts(g(1)), oblendAct(null, n), find(g(2)), starts(g(3)), oblendAct(null, n)];
+    const out = [find(g(0)), ispyAct(g(1), pool), oblendAct(null, n), find(g(2)), starts(g(3)), oblendAct(null, n)];
     out[0].warm = true;
     return out;
   }
@@ -525,6 +645,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 
   /* ---------- Map ---------- */
   function renderMap() {
+    if (isOver()) return renderAllDone();   // child lock: the session has ended, so Home leads to goodnight, not the map
     stop(); clearIdle(); hearAgain = null;
     const mine = LESSONS.map((l, i) => i).filter(i => trailOf(i) === trail);
     const cur = currentIndex(), allDone = cur >= LESSONS.length, go = allDone ? mine[mine.length - 1] : cur;
@@ -540,7 +661,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     }
     let html = `<section id="map" class="screen">
       <div class="map-head"><h1>Theo's Reading <span>Garden</span></h1>
-        <div class="sticker-jar" aria-label="${total} stickers"><i>${total ? jar : '🌱'}</i>${total}</div></div>
+        <button class="sticker-jar" id="jar" aria-label="${total} stickers, open the sticker book"><i>${total ? jar : '🌱'}</i>${total}</button></div>
       <div class="tabs"><button data-trail="letters" aria-pressed="${trail === 'letters'}"><b>a</b>Letters</button><button data-trail="numbers" aria-pressed="${trail === 'numbers'}"><b>3</b>Numbers</button></div>
       <div class="start-wrap">${goBtn}</div>`;
     let n = 0;
@@ -560,8 +681,9 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       });
       html += `</div></div>`;
     });
-    html += `<button class="grownups" id="gp-hold" aria-label="Grown-ups: press and hold"><svg class="ring" viewBox="0 0 28 28"><circle class="bg" cx="14" cy="14" r="11"/><circle class="fg" cx="14" cy="14" r="11"/></svg>Grown-ups (hold)</button></section>`;
+    html += `${hold()}</section>`;
     app.innerHTML = html;
+    $('#jar').onclick = () => { unlock(); renderBook(); };
     app.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { unlock(); b.classList.contains('sleeping') ? say(['tomorrow']) : startLesson(+b.dataset.go); }));
     app.querySelectorAll('[data-practice]').forEach(b => b.addEventListener('click', () => { unlock(); startLesson(-1, { practice: true }); }));
     app.querySelectorAll('[data-sleep]').forEach(b => b.addEventListener('click', () => { unlock(); say(['sleep']); }));
@@ -570,15 +692,21 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     }));
     app.querySelectorAll('[data-trail]').forEach(b => b.addEventListener('click', () => { if (trail === b.dataset.trail) return; trail = b.dataset.trail; store.set('rg-trail', trail); renderMap(); }));
     const cs = $('.stone.current'); if (cs) cs.scrollIntoView({ block: 'center' });
-    wireHold($('#gp-hold'));
+    wireHolds();
   }
-  function wireHold(btn) {
+  // Grown-ups entry: a labelled pill (1.5 s hold) normally; with the child lock on, a small padlock (3 s hold) that opens the parent gate
+  const RING = '<svg class="ring" viewBox="0 0 28 28"><circle class="bg" cx="14" cy="14" r="11"/><circle class="fg" cx="14" cy="14" r="11"/></svg>';
+  const hold = () => settings.lock
+    ? `<button class="grownups padlock" id="lock-hold" aria-label="Grown-ups: press and hold">${RING}<span aria-hidden="true">🔒</span></button>`
+    : `<button class="grownups" id="gp-hold" aria-label="Grown-ups: press and hold">${RING}Grown-ups (hold)</button>`;
+  function wireHolds() { if ($('#lock-hold')) wireHold($('#lock-hold'), 3000, openGate); else wireHold($('#gp-hold')); }
+  function wireHold(btn, ms = 1500, onDone = openGrownups) {
     let t;
-    const down = e => { e.preventDefault(); btn.classList.add('holding'); t = setTimeout(() => { btn.classList.remove('holding'); openGrownups(); }, 1500); };
+    const down = e => { e.preventDefault(); btn.classList.add('holding'); t = setTimeout(() => { btn.classList.remove('holding'); onDone(); }, ms); };
     const up = () => { clearTimeout(t); btn.classList.remove('holding'); };
     btn.addEventListener('contextmenu', e => e.preventDefault());
     btn.addEventListener('pointerdown', down); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, up));
-    btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openGrownups(); });
+    btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') onDone(); });
   }
 
   /* ---------- Lesson runner ---------- */
@@ -598,7 +726,12 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     runStep();
   }
   function petals() { app.querySelectorAll('.petals b').forEach((b, i) => b.classList.toggle('on', i < step)); }
-  function advance() { clearIdle(); step++; petals(); step >= acts.length ? finish() : runStep(); }
+  function advance() {
+    clearIdle();
+    // child lock safety net: a lesson left idle long past the limit ends in goodnight, not done (no sticker)
+    if (settings.lock && settings.lockMin > 0 && usedNow() >= settings.lockMin * 60000 + 240000) return renderAllDone();
+    step++; petals(); step >= acts.length ? finish() : runStep();
+  }
   async function praise() { await say(['praise_' + (1 + Math.floor(Math.random() * 6))]); }
   function runStep() {
     const a = acts[step], stage = $('#stage');
@@ -656,6 +789,19 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
         await say(['w:' + btn.dataset.o, 300, pick(['try_1', 'try_2'])]); out(btn);
       }, { errorless: true });
       hearAgain();
+    } else if (a.t === 'ispy') {
+      const tiles = shuffle([a.pic, ...a.opts]);
+      stage.innerHTML = `<div class="hero-card" id="hero"><div class="hero-pic" aria-hidden="true">👀</div></div>
+        <div class="choices wait" id="ch">${tiles.map(o => `<button class="tile pic" data-o="${o.w}" aria-label="${o.w}">${o.pic}</button>`).join('')}</div>`;
+      const ch = $('#ch'), snd = 's:' + a.L;
+      hearAgain = idleSay(a, () => say(['ispy', 300, snd, 500, snd], (i, item) => { if (item === snd) ch.classList.remove('wait'); }));   // tappable once the sound starts
+      $('#hero').onclick = () => say([snd]);
+      bindChoices(o => o === a.pic.w, async (btn, ok, out) => {
+        score(a, () => recordLetter(a.L, ok));
+        if (ok) { ch.classList.remove('wait'); await say([snd, 250, 'w:' + a.pic.w]); await praise(); return true; }
+        await say(['w:' + btn.dataset.o, 300, 'try_2']); out(btn); hearAgain();
+      }, { errorless: true });
+      hearAgain();
     } else if (a.t === 'oblend') {
       // oral blending: the sounds of a word are spoken, no letters on screen, and he taps the picture
       const opts = shuffle([a.w, ...a.opts]), ss = a.w.split('').map(ch => 's:' + ch);
@@ -682,23 +828,33 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   /* ---------- Number activities ---------- */
   const COLS = { 1: 1, 2: 2, 3: 3, 4: 2, 5: 3, 6: 3, 7: 4, 8: 4, 9: 3, 10: 5 };
   const things = (n, pic, cols = COLS[n]) => `<span class="things${n > 4 ? ' many' : ''}" style="--cols:${cols}">${`<span>${pic}</span>`.repeat(n)}</span>`;
+  // teens: two ten-frames (5 x 2); a full one of ten, then n - 10 and empty cells
+  const frames = (n, pic) => `<span class="tens">${[10, n - 10].map(k => `<span class="tf">${`<span>${pic}</span>`.repeat(k)}${'<i></i>'.repeat(10 - k)}</span>`).join('')}</span>`;
+  const group = (n, pic, cols) => n > 10 ? frames(n, pic) : things(n, pic, cols);
+  const countEls = root => [...root.querySelectorAll('.things > span, .tf > span')];
   const numTiles = opts => `<div class="choices">${shuffle(opts).map(o => `<button class="tile" data-o="${o}" aria-label="${o}">${o}</button>`).join('')}</div>`;
   // count aloud, lighting each thing as its number is said; `before`/`after` are extra clips
   function countAloud(els, before = [], after = []) {
     const seq = [...before], at = {};
-    els.forEach((el, i) => { at[seq.length] = i; seq.push('n:' + (i + 1), 140); });
+    // more than ten: the full frame lights at once and says "ten", then it counts on one at a time
+    els.forEach((el, i) => {
+      if (els.length > 10 && i < 10) { if (i === 0) { at[seq.length] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; seq.push('n:10', 300); } return; }
+      at[seq.length] = [i]; seq.push('n:' + (i + 1), 140);
+    });
     els.forEach(el => el.classList.remove('lit'));
-    return say(seq.concat(after), i => { if (at[i] != null) els[at[i]].classList.add('lit'); });
+    return say(seq.concat(after), i => { if (at[i]) at[i].forEach(k => els[k].classList.add('lit')); });
   }
   function runNumber(a, stage) {
     const pic = C.numbers.pics[a.n], N = 'n:' + a.n;
     const oops = () => pick(['try_1', 'try_2']);
     if (a.t === 'nmeet') {
-      stage.innerHTML = `<div class="hero-card num-card" id="hero"><div class="hero-letter">${a.n}</div>${things(a.n, pic)}</div>
+      const teen = a.n > 10;
+      stage.innerHTML = `<div class="hero-card num-card${teen ? ' teen' : ''}" id="hero"><div class="hero-letter">${a.n}</div>${group(a.n, pic)}</div>
         <button class="next" id="nx" aria-label="Next" hidden>${ICON.next}</button>`;
-      const hero = $('#hero'), els = [...hero.querySelectorAll('.things > span')];
+      const hero = $('#hero'), els = countEls(hero);
       hearAgain = async () => {
-        const done = await countAloud(els, ['n_meet', 150, N, 600, 'n_count', 350], [500, N, 600, 'again', 400, N]);
+        const done = teen ? await countAloud(els, ['n_meet', 150, N, 600, 'n_count_on', 350], [500, 'teen_' + a.n, 600, 'again', 400, N])
+          : await countAloud(els, ['n_meet', 150, N, 600, 'n_count', 350], [500, N, 600, 'again', 400, N]);
         const nx = $('#nx'); if (done && nx) nx.hidden = false;
       };
       $('.hero-letter', hero).onclick = () => { say([N]); $('#nx').hidden = false; };
@@ -711,13 +867,18 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
         if (await say(['n:' + btn.dataset.o, 300, oops(), 300])) hearAgain();
       });
     } else if (a.t === 'nhow') {
-      stage.innerHTML = `<div class="hero-card num-card" id="hero">${things(a.n, pic)}</div>${numTiles([a.n, ...a.opts])}`;
-      const els = [...stage.querySelectorAll('.things > span')];
+      stage.innerHTML = `<div class="hero-card num-card" id="hero">${group(a.n, pic)}</div>${numTiles([a.n, ...a.opts])}`;
+      const els = countEls(stage);
       hearAgain = () => { els.forEach(e => e.classList.remove('lit')); return say(['n_how']); };
       // he can touch each one to count it himself
       els.forEach(el => el.onclick = () => {
         if (els.every(e => e.classList.contains('lit'))) els.forEach(e => e.classList.remove('lit'));
         if (el.classList.contains('lit')) return;
+        // teens: the first touch on the full frame lights all ten and says "ten"; then one at a time
+        if (els.length > 10 && !els.slice(0, 10).every(e => e.classList.contains('lit'))) {
+          els.slice(0, 10).forEach(e => e.classList.add('lit'));
+          if (els.indexOf(el) < 10) { say(['n:10']); return; }
+        }
         el.classList.add('lit'); say(['n:' + els.filter(e => e.classList.contains('lit')).length]);
       });
       bindChoices(o => +o === a.n, async (btn, ok) => {
@@ -726,16 +887,16 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       });
     } else if (a.t === 'nmatch') {
       stage.innerHTML = `<div class="hero-card num-card" id="hero"><div class="hero-letter">${a.n}</div></div>
-        <div class="choices ${a.n > 6 ? 'two' : ''}">${shuffle([a.n, ...a.opts]).map(o => `<button class="tile box" data-o="${o}" aria-label="A group of ${o}">${things(o, pic, o === 3 ? 2 : COLS[o])}</button>`).join('')}</div>`;
+        <div class="choices ${a.n > 6 ? 'two' : ''}">${shuffle([a.n, ...a.opts]).map(o => `<button class="tile box" data-o="${o}" aria-label="A group of ${o}">${group(o, pic, o === 3 ? 2 : COLS[o])}</button>`).join('')}</div>`;
       $('#hero').onclick = () => say([N]);   // the spoken prompt doesn't name the number: he reads it, or taps it for help
       hearAgain = () => say(['n_match']);
       bindChoices(o => +o === a.n, async (btn, ok) => {
-        const els = [...btn.querySelectorAll('.things > span')];
+        const els = countEls(btn);
         if (ok) { await countAloud(els, [], [250, N]); await praise(); return true; }
         await countAloud(els, [], [300, oops(), 350, N]); els.forEach(e => e.classList.remove('lit'));
       });
     } else if (a.t === 'nmissing') {
-      stage.innerHTML = `<div class="num-row">${a.row.map(x => `<span class="${x === a.n ? 'gap' : ''}">${x}</span>`).join('')}</div>${numTiles([a.n, ...a.opts])}`;
+      stage.innerHTML = `<div class="num-row${a.n > 10 ? ' teen' : ''}">${a.row.map(x => `<span class="${x === a.n ? 'gap' : ''}">${x}</span>`).join('')}</div>${numTiles([a.n, ...a.opts])}`;
       const cells = [...stage.querySelectorAll('.num-row span')], gap = $('.num-row .gap');
       const readRow = (full, before, after) => {
         const seq = [...before], at = {};
@@ -748,10 +909,10 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
         if (await say(['n:' + btn.dataset.o, 300, oops(), 300])) hearAgain();
       });
     } else if (a.t === 'norder') {
-      const all = Array.from({ length: a.n }, (_, i) => i + 1);
+      const from = a.from || 1, all = Array.from({ length: a.n - from + 1 }, (_, i) => from + i);
       stage.innerHTML = `<div class="choices lots">${shuffle(all).map(o => `<button class="tile" data-o="${o}" aria-label="${o}">${o}</button>`).join('')}</div>`;
-      let want = 1;
-      hearAgain = () => want === 1 ? say(['n_order']) : say(['n_find', 150, 'n:' + want]);
+      let want = from;
+      hearAgain = () => want === from ? say(from === 1 ? ['n_order'] : ['n_order_at', 150, 'n:' + from]) : say(['n_find', 150, 'n:' + want]);
       app.querySelectorAll('.choices .tile').forEach(btn => btn.onclick = async () => {
         const o = +btn.dataset.o; if (o < want || want > a.n) return;
         btn.classList.remove('wrong'); void btn.offsetWidth;
@@ -786,7 +947,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     const D = (x, y) => ({ dot: true, p: [[x, y]] });
     const stem = (y0, y1, x = .1) => S(P([x, y0], [x, y1]));
     const bowl = () => S(P([.1, .35], [.1, .5]), arc(.5, .5, .4, .5, 180, -175));
-    return {
+    const G = {
       s: [S(arc(.45, .75, .33, .25, 30, 270), arc(.45, .25, .37, .25, 90, -150))],
       a: [S(arc(.45, .5, .4, .5, 50, 360)), stem(1, 0, .85)],
       t: [S(P([.38, 1.4], [.38, .3]), arc(.63, .3, .25, .3, 180, 315)), S(P([.08, 1], [.7, 1]))],
@@ -817,6 +978,13 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       9: [S(arc(.5, 1.45, .42, .55, 60, 360), bez([.92, 1.45], [.92, .5], [.7, 0], [.2, .2]))],
       10: [S(P([.05, 1.62], [.33, 1.95], [.33, 0])), S(arc(.95, 1, .42, 1, 85, 445))]
     };
+    // 11-20 reuse digit strokes side by side like 10: the tens digit is key 10's "1" (20 uses the 2), the ones digit is its own glyph (or key 10's "0"), 0.25 apart
+    const xr = ss => { const xs = ss.flatMap(t => t.p.map(q => q[0])); return [Math.min(...xs), Math.max(...xs)]; };
+    for (let n = 11; n <= 20; n++) {
+      const tens = n === 20 ? G[2] : G[10].slice(0, 1), d = n % 10, ones = d ? G[d] : G[10].slice(1), dx = xr(tens)[1] + .25 - xr(ones)[0];
+      G[n] = [...tens, ...ones.map(t => ({ ...t, p: t.p.map(q => [q[0] + dx, q[1]]) }))];
+    }
+    return G;
   })();
   // Fit a glyph into a W x H card (about 70% of it), resample every stroke at even `step` px.
   function strokeLayout(key, W, H, step) {
@@ -1036,6 +1204,8 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       if (moveOn && btn.isConnected) advance();   // he may have tapped Home meanwhile
     }));
   }
+  // ten petals fly out from the sticker (hidden under reduced motion)
+  const BURST = `<div class="burst" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<span style="--a:${i * 36}deg">${['🌸', '🌼', '✨'][i % 3]}</span>`).join('')}</div>`;
   async function finish() {
     if (TEST) {
       hearAgain = null;
@@ -1048,7 +1218,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       progress.bonus.push(sticker); progress.lastSticker = sticker; store.set('rg-progress', progress);
       const d = dayNow(); d.practice = (d.practice || 0) + 1; store.set('rg-day', d);
       hearAgain = null;
-      $('#stage').innerHTML = `<div class="reward"><span class="sticker">${sticker}</span><h2>Well done, Theo!</h2></div><button class="next" id="nx" aria-label="Back to the garden">${ICON.next}</button>`;
+      $('#stage').innerHTML = `<div class="reward"><span class="sticker">${sticker}</span>${BURST}<h2>Well done, Theo!</h2></div><button class="next" id="nx" aria-label="Back to the garden">${ICON.next}</button>`;
       $('#nx').onclick = renderMap; await say(['done']); return;
     }
     const l = LESSONS[L_idx], firstTime = !progress.done.includes(l.id);
@@ -1059,10 +1229,100 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       if (l.kind === 'sound') { const d = dayNow(); d.newDone = l.id; store.set('rg-day', d); }   // today's one new sound
     }
     hearAgain = null;
-    $('#stage').innerHTML = `<div class="reward"><span class="sticker">${sticker}</span><h2>Well done, Theo!</h2></div><button class="next" id="nx" aria-label="Back to the garden">${ICON.next}</button>`;
+    $('#stage').innerHTML = `<div class="reward"><span class="sticker">${sticker}</span>${BURST}<h2>Well done, Theo!</h2></div><button class="next" id="nx" aria-label="Back to the garden">${ICON.next}</button>`;
     $('#nx').onclick = renderMap;
     await say(unitDone ? ['done', 500, 'new_place'] : ['done']);
   }
+
+  /* ---------- Sticker book: every sticker with the letter or number that earned it ---------- */
+  function renderBook() {
+    stop(); clearIdle(); hearAgain = null;
+    const cards = [];
+    progress.done.forEach((id, i) => {
+      const l = LESSONS.find(x => x.id === id); if (!l) return;
+      const lab = l.kind === 'sound' ? `<b style="font-family:var(--letter)">${l.L}</b>` : l.kind === 'num' ? `<b>${l.n}</b>` : l.kind === 'blend' ? `<b><small>${l.words[0].split('').join('·')}</small></b>` : '<b>★</b>';
+      const snd = l.kind === 'sound' ? 's:' + l.L : l.kind === 'num' ? 'n:' + l.n : l.kind === 'blend' ? 'w:' + l.words[0] : '';
+      cards.push(`<button class="card" data-snd="${snd}"><i>${progress.stickers[i] || '🌼'}</i>${lab}</button>`);
+    });
+    (progress.bonus || []).forEach(st => cards.push(`<button class="card" data-snd=""><i>${st}</i><b>🌟</b></button>`));
+    const body = cards.length ? `<div class="book-grid">${cards.join('')}${'<div class="card empty" aria-hidden="true"></div>'.repeat(3)}</div>`
+      : `<div class="book-empty"><i>🌱</i>Stickers will grow here.</div>`;
+    app.innerHTML = `<section id="book" class="screen" style="height:100%">
+      <div class="lesson-bar book-bar"><button class="round-btn" id="home" aria-label="Back to the garden">${ICON.home}</button><h2>Theo's stickers</h2><span style="width:60px" aria-hidden="true"></span></div>
+      ${body}</section>`;
+    $('#home').onclick = renderMap;
+    app.querySelectorAll('.card[data-snd]').forEach(c => c.onclick = () => {
+      unlock(); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop');
+      c.dataset.snd ? say([c.dataset.snd]) : chime();
+    });
+    say(['book']);
+  }
+
+  /* ---------- Child lock ----------
+     A web page cannot stop the Home gesture or app switching (only iOS Guided Access can). Lock on keeps Theo inside the garden:
+     no Grown-ups button (a padlock with a 3 s hold and a sum), no zoom, long-press menus, text selection or swipe-back, and an optional session timer. */
+  const freshSession = () => ({ date: today(), used: 0, over: false });
+  const sessionNow = () => { const x = store.get('rg-session', null); return x && x.date === today() ? x : freshSession(); };   // a new day is a new session
+  let pend = 0;                                        // play time not yet written (saved every 5 s, and when the page hides)
+  const usedNow = () => sessionNow().used + pend;
+  const flushSession = (over) => { const x = sessionNow(); x.used += pend; pend = 0; if (over) x.over = true; store.set('rg-session', x); };
+  const resetSession = () => { pend = 0; store.set('rg-session', freshSession()); };
+  const timeUp = () => settings.lock && settings.lockMin > 0 && usedNow() >= settings.lockMin * 60000;
+  const isOver = () => settings.lock && settings.lockMin > 0 && (sessionNow().over || timeUp());
+  let tick = null, lastT = 0, lastSave = 0, lastBye = 0;
+  function onTick() {
+    const now = performance.now(), dt = now - lastT; lastT = now;
+    if (document.visibilityState === 'hidden' || gp.open || !settings.lock || !(settings.lockMin > 0) || sessionNow().over) return;
+    pend += Math.min(dt, 1500);   // a throttled or resumed timer never adds a big jump
+    if (now - lastSave > 5000) { lastSave = now; flushSession(); }
+    // time up on the map: goodnight at once; in a lesson it waits for the sticker screen (renderMap does the rest)
+    if (timeUp() && $('#map') && !gp.open && $('#gate').hidden) renderAllDone();
+  }
+  function applyLock() {
+    document.documentElement.classList.toggle('locked', !!settings.lock);
+    clearInterval(tick); tick = null;
+    if (settings.lock) { armBack(); lastT = performance.now(); tick = setInterval(onTick, 1000); }
+  }
+  // Safari tab / artifact: keep one extra history entry so Back and swipe-back stay on the garden (inert in the home-screen app; a sandbox may refuse)
+  function armBack() { try { history.pushState({ rg: 1 }, ''); } catch {} }
+  window.addEventListener('popstate', () => { if (settings.lock) armBack(); });
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => { if (settings.lock) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('touchmove', e => { if (settings.lock && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  ['contextmenu', 'selectstart', 'dragstart'].forEach(ev => document.addEventListener(ev, e => { if (settings.lock) e.preventDefault(); }));
+  document.addEventListener('click', e => { if (settings.lock && e.target.closest && e.target.closest('a[href]')) e.preventDefault(); }, true);
+
+  function renderAllDone() {
+    stop(); clearIdle(); flushSession(true);
+    app.innerHTML = `<section id="alldone" class="screen"><div class="moon" aria-hidden="true">🌙</div><div class="row" aria-hidden="true">🌷 😴 🌻</div><h1>All done for today!</h1>${hold()}</section>`;
+    wireHolds();
+    hearAgain = () => say(['all_done']);
+    $('#alldone').onclick = () => { const t = performance.now(); if (t - lastBye > 10000) { lastBye = t; say(['all_done']); } };
+    lastBye = performance.now(); say(['all_done']);
+  }
+  // parent gate: a sum a 3-year-old cannot do; silent; closes itself after 30 s of no key
+  let gateAns = 0, gateVal = '', gateT = null;
+  const gateEl = $('#gate');
+  function gateQ() {
+    const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
+    gateAns = a + b; gateVal = ''; $('#gate-q').textContent = `What is ${a} + ${b}?`; gateShow();
+  }
+  const gateShow = () => { $('#gate-val').textContent = (gateVal + '__').slice(0, 2).split('').join(' '); };
+  function closeGate() { clearTimeout(gateT); gateEl.hidden = true; }
+  function gateIdle() { clearTimeout(gateT); gateT = setTimeout(closeGate, 30000); }
+  function openGate() { stop(); clearIdle(); gateQ(); gateEl.hidden = false; gateIdle(); }
+  function gateKey(k) {
+    gateIdle();
+    if (k === 'back') return closeGate();
+    if (k === 'del') { gateVal = gateVal.slice(0, -1); return gateShow(); }
+    if (gateVal.length >= 2) return;
+    gateVal += k; gateShow();
+    if (gateVal.length < 2) return;
+    if (+gateVal === gateAns) { closeGate(); openGrownups(); return; }
+    const v = $('#gate-val'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
+    setTimeout(gateQ, 350);   // a wrong answer shakes, then asks a new question
+  }
+  gateEl.querySelectorAll('[data-k]').forEach(b => b.onclick = () => gateKey(b.dataset.k));
+  document.addEventListener('keydown', e => { if (gateEl.hidden) return; if (/^[0-9]$/.test(e.key)) gateKey(e.key); else if (e.key === 'Backspace') gateKey('del'); else if (e.key === 'Escape') gateKey('back'); });
 
   /* ---------- Grown-ups ---------- */
   const gp = $('#gp');
@@ -1087,7 +1347,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     $('#test-nums').querySelectorAll('button').forEach(b => b.onclick = () => {
       testN = +b.dataset.num; $('#test-nums').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
     });
-    renderReport(); $('#daily-toggle').textContent = 'One new sound a day: ' + (settings.daily !== false ? 'on' : 'off');
+    lockUi(); renderReport(); $('#daily-toggle').textContent = 'One new sound a day: ' + (settings.daily !== false ? 'on' : 'off');
     $('#gp-note').hidden = true;
     gp.showModal();
   }
@@ -1110,6 +1370,20 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
        <p>Listen and find: ${frac(b.oral)}. Reading blends: ${frac(b.read)}.</p>
        <p>Today: ${nl && nl.L ? `new sound ${nl.L} learnt` : 'no new sound yet'}, practice rounds: ${d.practice || 0}.</p>`;
   }
+  function lockUi() {
+    $('#lock-toggle').textContent = 'Child lock: ' + (settings.lock ? 'on' : 'off');
+    $('#lock-mins').querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.min === (settings.lockMin || 0)));
+    const st = $('#lock-status');
+    st.textContent = !settings.lock ? '' : !(settings.lockMin > 0) ? 'No time limit.' : isOver() ? 'Time is up for today.' : `Time left today: ${Math.ceil(Math.max(0, settings.lockMin * 60000 - usedNow()) / 60000)} min`;
+  }
+  const saveSettings = () => store.set('rg-settings', settings);
+  $('#lock-toggle').onclick = () => { settings.lock = !settings.lock; if (settings.lock) resetSession(); saveSettings(); applyLock(); lockUi(); };
+  $('#lock-mins').querySelectorAll('button').forEach(b => b.onclick = () => {
+    settings.lockMin = +b.dataset.min; saveSettings();
+    if (settings.lockMin > 0 && usedNow() < settings.lockMin * 60000) { const x = sessionNow(); x.used += pend; pend = 0; x.over = false; store.set('rg-session', x); }   // a longer limit reopens an ended session
+    lockUi();
+  });
+  $('#lock-restart').onclick = () => { resetSession(); lockUi(); note('New session started.'); };
   let testL = 's', testN = 1;
   function testNumber(t, n) {
     const li = LESSONS.findIndex(l => l.kind === 'num' && l.n === n);
@@ -1122,6 +1396,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     if (t === 'meet' || t === 'trace') act = { t, L };
     else if (t === 'find') act = { t, L, opts: distractors(L, lesson.pool, 2) };
     else if (t === 'starts') act = { t, L, pic: pick(picturesFor(L)), opts: distractors(L, lesson.pool, 2) };
+    else if (t === 'ispy') act = ispyAct(L, lesson.pool, 2);
     else if (t === 'oblend') act = oblendAct(L, 2);
     else if (t === 'practice') return () => startLesson(li, { test: true, acts: practiceActs(L) });
     else {
@@ -1151,11 +1426,11 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   $('#gp-close').onclick = () => closeGp();
   $('#gp-close-top').onclick = () => closeGp();
   // Escape closes the dialog without our buttons: refresh the map so unlock/reset show
-  gp.addEventListener('close', () => { resetArmed = false; if ($('#map')) renderMap(); });
+  gp.addEventListener('close', () => { resetArmed = false; if ($('#map') || $('#alldone')) renderMap(); });
 
   /* ---------- Boot ---------- */
   Promise.all([fetch('content.json').then(r => r.json()), fetch('audio/manifest.json').then(r => r.json())]).then(([c, m]) => {
-    C = c; M = m; buildCourse(); seedStats(); renderMap();
+    C = c; M = m; buildCourse(); seedStats(); applyLock(); renderMap();
     Object.keys(C.prompts).forEach(k => load('p_' + k + '.mp3'));
     Object.keys(C.numbers.words).forEach(n => load('n_' + n + '.mp3'));
     Object.keys(C.sounds).forEach(L => { const f = soundFile(L); f && load(f); });
