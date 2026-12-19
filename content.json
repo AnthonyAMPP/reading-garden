@@ -124,7 +124,11 @@
     "leaf": "🍃",
     "orange": "🍊",
     "up": "⬆️",
-    "insect": "🐞"
+    "insect": "🐞",
+    "taxi": "🚕",
+    "bike": "🚲",
+    "ambulance": "🚑",
+    "helicopter": "🚁"
   },
   "units": [
     {
@@ -336,7 +340,15 @@
     "n_order_at": "Tap the numbers in order. Start with number",
     "ispy": "I spy with my little eye, something beginning with",
     "book": "Here are all your stickers! Tap one to hear it.",
-    "all_done": "That's all for today. Well done, Theo! Time to rest now."
+    "all_done": "That's all for today. Well done, Theo! Time to rest now.",
+    "ruby_hi": "Beep beep! Hello Theo, I'm Ruby!",
+    "ruby_go": "Let's drive to the next stone. Vroom!",
+    "ruby_you": "You can do it, Theo! I'm cheering for you.",
+    "stars": "Look at your stars! Let's count them.",
+    "stars_more": "Wow, more stars! Super!",
+    "present": "Look! Ruby has a new present!",
+    "garage": "This is Ruby's garage. Tap something to try it on!",
+    "park": "Let's park the cars! Park this many cars."
   },
   "numbers": {
     "words": {
