@@ -7,11 +7,6 @@
     "heard": ""
    },
    {
-    "file": "s_s_v2_1.mp3",
-    "carrier": "cut from 'sad'",
-    "heard": ""
-   },
-   {
     "file": "s_s_v2_2.mp3",
     "carrier": "cut from 'sad'",
     "heard": ""
@@ -43,11 +38,6 @@
    {
     "file": "s_t_v2_0.mp3",
     "carrier": "cut from 'tap'",
-    "heard": ""
-   },
-   {
-    "file": "s_t_v2_1.mp3",
-    "carrier": "cut from 'top'",
     "heard": ""
    },
    {
@@ -85,17 +75,12 @@
   ],
   "i": [
    {
-    "file": "s_i_v2_0.mp3",
+    "file": "s_i_v3_0.mp3",
     "carrier": "cut from 'it'",
     "heard": ""
    },
    {
-    "file": "s_i_v2_1.mp3",
-    "carrier": "cut from 'itch'",
-    "heard": ""
-   },
-   {
-    "file": "s_i_v2_2.mp3",
+    "file": "s_i_v3_3.mp3",
     "carrier": "cut from 'ink'",
     "heard": ""
    },
@@ -151,66 +136,56 @@
   ],
   "d": [
    {
-    "file": "s_d_v2_0.mp3",
-    "carrier": "cut from 'dog'",
-    "heard": ""
-   },
-   {
-    "file": "s_d_v2_1.mp3",
-    "carrier": "cut from 'duck'",
-    "heard": ""
-   },
-   {
-    "file": "s_d_v2_2.mp3",
+    "file": "s_d_v3_1.mp3",
     "carrier": "cut from 'dad'",
     "heard": ""
    },
    {
-    "file": "s_d_v2_3.mp3",
+    "file": "s_d_v3_2.mp3",
     "carrier": "cut from 'dog'",
+    "heard": ""
+   },
+   {
+    "file": "s_d_v3_3.mp3",
+    "carrier": "cut from 'duck'",
     "heard": ""
    }
   ],
   "g": [
    {
-    "file": "s_g_v2_0.mp3",
+    "file": "s_g_v3_0.mp3",
     "carrier": "cut from 'gap'",
     "heard": ""
    },
    {
-    "file": "s_g_v2_1.mp3",
+    "file": "s_g_v3_1.mp3",
     "carrier": "cut from 'got'",
     "heard": ""
    },
    {
-    "file": "s_g_v2_2.mp3",
+    "file": "s_g_v3_2.mp3",
     "carrier": "cut from 'gum'",
     "heard": ""
    },
    {
-    "file": "s_g_v2_3.mp3",
+    "file": "s_g_v3_3.mp3",
     "carrier": "cut from 'gap'",
     "heard": ""
    }
   ],
   "o": [
    {
-    "file": "s_o_v2_0.mp3",
+    "file": "s_o_v3_1.mp3",
+    "carrier": "cut from 'odd'",
+    "heard": ""
+   },
+   {
+    "file": "s_o_v3_0.mp3",
     "carrier": "cut from 'octopus'",
     "heard": ""
    },
    {
-    "file": "s_o_v2_1.mp3",
-    "carrier": "cut from 'otter'",
-    "heard": ""
-   },
-   {
-    "file": "s_o_v2_2.mp3",
-    "carrier": "cut from 'olive'",
-    "heard": ""
-   },
-   {
-    "file": "s_o_v2_3.mp3",
+    "file": "s_o_v3_3.mp3",
     "carrier": "cut from 'octopus'",
     "heard": ""
    }
@@ -274,22 +249,12 @@
     "file": "s_e_v2_2.mp3",
     "carrier": "cut from 'echo'",
     "heard": ""
-   },
-   {
-    "file": "s_e_v2_3.mp3",
-    "carrier": "cut from 'egg'",
-    "heard": ""
    }
   ],
   "u": [
    {
     "file": "s_u_v2_0.mp3",
     "carrier": "cut from 'up'",
-    "heard": ""
-   },
-   {
-    "file": "s_u_v2_1.mp3",
-    "carrier": "cut from 'ugly'",
     "heard": ""
    },
    {
@@ -305,29 +270,24 @@
   ],
   "r": [
    {
-    "file": "s_r_v2_0.mp3",
-    "carrier": "cut from 'red'",
-    "heard": ""
-   },
-   {
-    "file": "s_r_v2_1.mp3",
+    "file": "s_r_v3_0.mp3",
     "carrier": "cut from 'run'",
     "heard": ""
    },
    {
-    "file": "s_r_v2_2.mp3",
+    "file": "s_r_v3_1.mp3",
     "carrier": "cut from 'rat'",
     "heard": ""
    },
    {
-    "file": "s_r_v2_3.mp3",
+    "file": "s_r_v3_2.mp3",
     "carrier": "cut from 'red'",
     "heard": ""
    }
   ],
   "h": [
    {
-    "file": "s_h_v2_0.mp3",
+    "file": "s_h_v3_0.mp3",
     "carrier": "cut from 'hat'",
     "heard": ""
    },
@@ -339,11 +299,6 @@
    {
     "file": "s_h_v2_2.mp3",
     "carrier": "cut from 'hop'",
-    "heard": ""
-   },
-   {
-    "file": "s_h_v2_3.mp3",
-    "carrier": "cut from 'hat'",
     "heard": ""
    }
   ],
@@ -379,27 +334,12 @@
     "file": "s_f_v2_1.mp3",
     "carrier": "cut from 'fan'",
     "heard": ""
-   },
-   {
-    "file": "s_f_v2_2.mp3",
-    "carrier": "cut from 'fox'",
-    "heard": ""
-   },
-   {
-    "file": "s_f_v2_3.mp3",
-    "carrier": "cut from 'fish'",
-    "heard": ""
    }
   ],
   "l": [
    {
     "file": "s_l_v2_0.mp3",
     "carrier": "cut from 'leg'",
-    "heard": ""
-   },
-   {
-    "file": "s_l_v2_1.mp3",
-    "carrier": "cut from 'lip'",
     "heard": ""
    },
    {

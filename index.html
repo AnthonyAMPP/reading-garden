@@ -154,6 +154,9 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 .take-row .L { font-size: 40px; font-weight: 700; text-align: center; line-height: 1; }
 .take-row .kw { color: var(--ink-soft); font-size: 15px; min-width: 0; }
 .take-row .opts { display: flex; gap: 6px; }
+.take-row .opts button.heard { outline: 3px solid var(--plum); outline-offset: 1px; }
+.take-row .use { display: block; margin-top: 6px; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: var(--plum); color: #fff; font-size: 15px; font-weight: 700; }
+.take-row .use[hidden] { display: none; }
 .take-row .st { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; margin-right: 8px; background: #eef0ea; color: var(--ink); }
 .take-row .st.shaky { background: #ffe1dc; }
 .take-row .st.new { background: #dfe9fb; }
@@ -234,6 +237,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
 .gate-keys button { min-height: 60px; border-radius: 14px; background: #f1f4ee; font-size: 26px; font-weight: 700; }
 .gate-keys button:active { background: var(--sky); }
 .gate-keys button.back { font-size: 17px; }
+.gate-keys.paused button:not(.back) { visibility: hidden; }
 .gp-btn.sel { background: var(--plum); color: #fff; }
 .gp details { background: #f6f8f3; border-radius: 12px; padding: 10px 14px; }
 .gp summary { cursor: pointer; font-weight: 700; }
@@ -339,7 +343,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     <p>Stars: every finished lesson earns at least one star, and more when Theo gets answers right first time (three stars when at least four in five are right first time, two when at least half are). Playing a lesson again can only add stars, never take them away, and Theo only ever sees the stars he has earned. Stars unlock presents for Ruby, his car friend, in Ruby's garage (tap the star count on the map). They never open or hold back any lesson.</p>
     <section class="gp" style="padding:0;gap:10px">
       <h3>Child lock</h3>
-      <p>Child lock keeps Theo inside the garden: the Grown-ups button becomes a small padlock that needs a long press and a sum to open, and zooming, long-press menus and swiping back are switched off. It cannot stop the Home gesture or app switching; for that, also use Guided Access (below).</p>
+      <p>Child lock keeps Theo inside the garden: zooming, long-press menus and swiping back are switched off, and you can set a session length. (The padlock into this page always needs a 3 second press and a times-table question, with this on or off.) It cannot stop the Home gesture or app switching; for that, also use Guided Access (below).</p>
       <div class="gp-actions"><button class="gp-btn" id="lock-toggle">Child lock: off</button></div>
       <p>Session length</p>
       <div class="gp-actions" id="lock-mins">
@@ -379,7 +383,9 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     </section>
     <section class="gp" style="padding:0;gap:10px">
       <h3>Pick the clearest letter sounds</h3>
-      <p>Computer voices tend to say letter names ("tee") instead of letter sounds ("t"). Tap each number to hear a take, and keep the one that sounds like a short, clean sound. Your choice is saved on this device.</p>
+      <p>Computer voices tend to say letter names ("tee") instead of letter sounds ("t"). Number 1 is the recommended sound for each letter. Tap a number to hear it; nothing changes unless you then tap "Use".</p>
+      <p id="takes-state"></p>
+      <div class="gp-actions"><button class="gp-btn" id="takes-reset" hidden>Put every sound back to recommended</button></div>
       <div class="takes" id="takes"></div>
     </section>
     <section class="gp" style="padding:0;gap:10px">
@@ -416,13 +422,13 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
       <div class="gp-actions">
         <button class="gp-btn" id="daily-toggle">One new sound a day: on</button>
         <button class="gp-btn" id="ruby-toggle">Ruby the car: on</button>
-        <button class="gp-btn" id="unlock">Open every lesson</button>
+        <button class="gp-btn" id="unlock">Every lesson open: off</button>
         <button class="gp-btn warn" id="reset">Start again from the beginning</button>
       </div>
       <p id="gp-note" hidden></p>
     </section>
     <div class="gp-actions"><button class="gp-btn primary" id="gp-close">Back to the garden</button></div>
-    <p style="font-size:13px">Version 20 Dec 2026 (15)</p>
+    <p style="font-size:13px">Version 21 Dec 2026 (16)</p>
   </div>
 </dialog>
 
@@ -477,7 +483,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     LESSONS.forEach(l => { if (l.kind === 'sound' && progress.done.includes(l.id) && !stats.letters[l.L]) { stats.letters[l.L] = { ...newRec(today()), box: 1 }; changed = true; } });
     if (changed) saveStats();
   }
-  let C, M, UNITS = [], trail = store.get('rg-trail', 'letters'), LESSONS = [], progress = store.get('rg-progress', { done: [], stickers: [] }), takes = store.get('rg-takes', {});
+  let C, M, UNITS = [], trail = store.get('rg-trail', 'letters'), LESSONS = [], progress = store.get('rg-progress', { done: [], stickers: [] }), takes = store.get('rg-sounds', {}) || {};   // letter -> chosen file; the older rg-takes (positions, easily changed by a small finger) is ignored
   const $ = (s, el = document) => el.querySelector(s);
   const app = $('#app');
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -522,7 +528,8 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     buffers[file] = fetch('audio/' + file).then(r => r.arrayBuffer()).then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).catch(() => null);
     return buffers[file];
   }
-  const soundFile = L => { const t = (M.takes[L] || []); const i = Math.min(takes[L] || 0, t.length - 1); return t[i] ? t[i].file : null; };
+  const takeIndex = L => Math.max(0, (M.takes[L] || []).findIndex(t => t.file === takes[L]));   // unknown or missing choice = the recommended first one
+  const soundFile = L => { const t = (M.takes[L] || [])[takeIndex(L)]; return t ? t.file : null; };
   const clip = k => k.startsWith('n:') ? 'n_' + k.slice(2) + '.mp3' : k.startsWith('s:') ? soundFile(k.slice(2)) : k.startsWith('w:') ? 'w_' + k.slice(2) + '.mp3' : 'p_' + k + '.mp3';
   function stop() { token++; talking = false; if (playing) { try { playing.stop(); } catch {} playing = null; } }
   async function playOne(file, my) {
@@ -880,13 +887,11 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     const cs = $('.stone.current'); if (cs) cs.scrollIntoView({ block: 'center' });
     wireHolds();
   }
-  // Grown-ups entry: a labelled pill (1.5 s hold) normally; with the child lock on, a small padlock (3 s hold) that opens the parent gate
+  // Grown-ups entry: always a small padlock (3 s hold) that opens the parent gate, whether or not the child lock is on
   const RING = '<svg class="ring" viewBox="0 0 28 28"><circle class="bg" cx="14" cy="14" r="11"/><circle class="fg" cx="14" cy="14" r="11"/></svg>';
-  const hold = () => settings.lock
-    ? `<button class="grownups padlock" id="lock-hold" aria-label="Grown-ups: press and hold">${RING}<span aria-hidden="true">🔒</span></button>`
-    : `<button class="grownups" id="gp-hold" aria-label="Grown-ups: press and hold">${RING}Grown-ups (hold)</button>`;
-  function wireHolds() { if ($('#lock-hold')) wireHold($('#lock-hold'), 3000, openGate); else wireHold($('#gp-hold')); }
-  function wireHold(btn, ms = 1500, onDone = openGrownups) {
+  const hold = () => `<button class="grownups padlock" id="lock-hold" aria-label="Grown-ups: press and hold">${RING}<span aria-hidden="true">🔒</span></button>`;
+  function wireHolds() { wireHold($('#lock-hold'), 3000, () => openGate()); }
+  function wireHold(btn, ms, onDone) {
     let t;
     const down = e => { e.preventDefault(); btn.classList.add('holding'); t = setTimeout(() => { btn.classList.remove('holding'); onDone(); }, ms); };
     const up = () => { clearTimeout(t); btn.classList.remove('holding'); };
@@ -1575,27 +1580,40 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     $('#alldone').onclick = () => { const t = performance.now(); if (t - lastBye > 10000) { lastBye = t; say(['all_done']); } };
     lastBye = performance.now(); say(['all_done']);
   }
-  // parent gate: a sum a 3-year-old cannot do; silent; closes itself after 30 s of no key
-  let gateAns = 0, gateVal = '', gateT = null;
+  // parent gate: a times-table question written in words (no digits to copy); silent; closes itself after 30 s of no key.
+  // Three wrong answers in a row pause it for 1 minute, then 2, then 5; the pause survives a reload and always ends.
+  const NUMWORD = { 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' }, PAUSE = [60, 120, 300];
+  let gateAns = 0, gateVal = '', gateT = null, gateTick = null, gateThen = null;
   const gateEl = $('#gate');
+  const gateState = () => { const g = store.get('rg-gate', null); return g && typeof g === 'object' ? { fails: +g.fails || 0, until: +g.until || 0 } : { fails: 0, until: 0 }; };
+  const gateWait = () => { const w = Math.ceil((gateState().until - Date.now()) / 1000); return w > 0 && w <= 300 ? w : 0; };   // a changed clock can never lock a grown-up out
   function gateQ() {
-    const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
-    gateAns = a + b; gateVal = ''; $('#gate-q').textContent = `What is ${a} + ${b}?`; gateShow();
+    clearInterval(gateTick); gateVal = '';
+    const paused = gateWait() > 0; $('#gate-keys').classList.toggle('paused', paused);
+    if (paused) {
+      const show = () => { const w = gateWait(); if (!w) return gateQ(); $('#gate-q').textContent = 'Too many tries'; $('#gate-val').textContent = `${Math.floor(w / 60)}:${String(w % 60).padStart(2, '0')}`; };
+      gateTick = setInterval(show, 500); return show();
+    }
+    const n = () => 6 + Math.floor(Math.random() * 4), a = n(), b = n();
+    gateAns = a * b; $('#gate-q').textContent = `What is ${NUMWORD[a]} times ${NUMWORD[b]}?`; gateShow();
   }
   const gateShow = () => { $('#gate-val').textContent = (gateVal + '__').slice(0, 2).split('').join(' '); };
-  function closeGate() { clearTimeout(gateT); gateEl.hidden = true; }
+  function closeGate() { clearTimeout(gateT); clearInterval(gateTick); gateEl.hidden = true; }
   function gateIdle() { clearTimeout(gateT); gateT = setTimeout(closeGate, 30000); }
-  function openGate() { stop(); clearIdle(); gateQ(); gateEl.hidden = false; gateIdle(); }
+  function openGate(then = openGrownups) { stop(); clearIdle(); gateThen = then; gateQ(); gateEl.hidden = false; gateIdle(); }
   function gateKey(k) {
-    gateIdle();
     if (k === 'back') return closeGate();
+    if (gateWait()) return;
+    gateIdle();
     if (k === 'del') { gateVal = gateVal.slice(0, -1); return gateShow(); }
     if (gateVal.length >= 2) return;
     gateVal += k; gateShow();
     if (gateVal.length < 2) return;
-    if (+gateVal === gateAns) { closeGate(); openGrownups(); return; }
+    if (+gateVal === gateAns) { store.set('rg-gate', { fails: 0, until: 0 }); closeGate(); gateThen(); return; }
+    const f = gateState().fails + 1;
+    store.set('rg-gate', { fails: f, until: f % 3 ? 0 : Date.now() + PAUSE[Math.min(f / 3, 3) - 1] * 1000 });
     const v = $('#gate-val'); v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
-    setTimeout(gateQ, 350);   // a wrong answer shakes, then asks a new question
+    setTimeout(() => { if (!gateEl.hidden) gateQ(); }, 350);   // a wrong answer shakes, then asks a new question
   }
   gateEl.querySelectorAll('[data-k]').forEach(b => b.onclick = () => gateKey(b.dataset.k));
   document.addEventListener('keydown', e => { if (gateEl.hidden) return; if (/^[0-9]$/.test(e.key)) gateKey(e.key); else if (e.key === 'Backspace') gateKey('del'); else if (e.key === 'Escape') gateKey('back'); });
@@ -1604,17 +1622,7 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
   const gp = $('#gp');
   function openGrownups() {
     stop();
-    $('#takes').innerHTML = Object.keys(C.sounds).map(L => {
-      const t = M.takes[L] || [];
-      return `<div class="take-row"><div class="L">${L}</div><div class="kw">${C.sounds[L].pic} ${C.sounds[L].kw}${t.length ? '' : ' · no take yet'}</div>
-        <div class="opts">${t.map((x, i) => `<button data-letter="${L}" data-i="${i}" class="${(takes[L] || 0) === i ? 'sel' : ''}" aria-label="Take ${i + 1} for ${L}">${i + 1}</button>`).join('')}</div></div>`;
-    }).join('');
-    $('#takes').querySelectorAll('button').forEach(b => b.onclick = () => {
-      unlock();
-      takes[b.dataset.letter] = +b.dataset.i; store.set('rg-takes', takes);
-      b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
-      say(['s:' + b.dataset.letter]);
-    });
+    renderTakes();
     $('#test-letters').innerHTML = Object.keys(C.sounds).map(L => `<button data-letter="${L}" class="${L === testL ? 'sel' : ''}" aria-label="Test letter ${L}">${L}</button>`).join('');
     $('#test-letters').querySelectorAll('button').forEach(b => b.onclick = () => {
       testL = b.dataset.letter; $('#test-letters').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
@@ -1623,10 +1631,33 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     $('#test-nums').querySelectorAll('button').forEach(b => b.onclick = () => {
       testN = +b.dataset.num; $('#test-nums').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b));
     });
-    lockUi(); renderReport(); $('#ruby-toggle').textContent = 'Ruby the car: ' + (rubyOn() ? 'on' : 'off'); $('#daily-toggle').textContent = 'One new sound a day: ' + (settings.daily !== false ? 'on' : 'off');
+    lockUi(); unlockUi(); renderReport(); $('#ruby-toggle').textContent = 'Ruby the car: ' + (rubyOn() ? 'on' : 'off'); $('#daily-toggle').textContent = 'One new sound a day: ' + (settings.daily !== false ? 'on' : 'off');
     $('#gp-note').hidden = true;
-    gp.showModal();
+    gp.showModal(); gp.scrollTop = 0; gpIdle();
   }
+  // letter sounds: a number only plays that recording; a separate "Use" button changes what Theo hears
+  let heardTake = null;
+  function renderTakes() {
+    heardTake = null;
+    const changed = Object.keys(C.sounds).filter(L => takeIndex(L) > 0);
+    $('#takes-state').textContent = changed.length ? `Changed from the recommended sound: ${changed.join(' ')}` : 'Every letter is using its recommended sound.';
+    $('#takes-reset').hidden = !changed.length;
+    $('#takes').innerHTML = Object.keys(C.sounds).map(L => {
+      const t = M.takes[L] || [], cur = takeIndex(L);
+      return `<div class="take-row"><div class="L">${L}</div><div class="kw">${C.sounds[L].pic} ${C.sounds[L].kw}${t.length ? '' : ' · no take yet'}<button class="use" hidden></button></div>
+        <div class="opts">${t.map((x, i) => `<button data-letter="${L}" data-i="${i}" class="${cur === i ? 'sel' : ''}" aria-label="Play sound ${i + 1} for ${L}">${i + 1}</button>`).join('')}</div></div>`;
+    }).join('');
+    $('#takes').querySelectorAll('.opts button').forEach(b => b.onclick = () => {
+      unlock();
+      const L = b.dataset.letter, i = +b.dataset.i, f = M.takes[L][i].file, row = b.closest('.take-row'), use = row.querySelector('.use');
+      $('#takes').querySelectorAll('.use').forEach(u => { u.hidden = true; }); $('#takes').querySelectorAll('.heard').forEach(x => x.classList.remove('heard'));
+      b.classList.add('heard'); stop(); playOne(f, token);
+      if (i === takeIndex(L)) return;
+      use.hidden = false; use.textContent = `Use ${i + 1} for ${L}`;
+      use.onclick = () => { if (i) takes[L] = f; else delete takes[L]; store.set('rg-sounds', takes); renderTakes(); };
+    });
+  }
+  $('#takes-reset').onclick = () => { takes = {}; store.set('rg-sounds', takes); renderTakes(); };
   // "How Theo is doing": status per sound from the Leitner box, then blending and today
   function renderReport() {
     const t = today(), order = ['shaky', 'new', 'growing', 'secure'], label = { shaky: 'Shaky', new: 'New', growing: 'Growing', secure: 'Secure' };
@@ -1700,14 +1731,23 @@ dialog::backdrop { background: rgba(32, 51, 29, .5); }
     $('#daily-toggle').textContent = 'One new sound a day: ' + (settings.daily !== false ? 'on' : 'off');
   };
   $('#ruby-toggle').onclick = () => { settings.ruby = settings.ruby === false; saveSettings(); $('#ruby-toggle').textContent = 'Ruby the car: ' + (rubyOn() ? 'on' : 'off'); };
-  $('#unlock').onclick = () => { progress.unlocked = true; store.set('rg-progress', progress); note('Every lesson is open now.'); };
+  const unlockUi = () => { $('#unlock').textContent = 'Every lesson open: ' + (progress.unlocked ? 'on' : 'off'); };
+  $('#unlock').onclick = () => { progress.unlocked = !progress.unlocked; store.set('rg-progress', progress); unlockUi(); };
   $('#reset').onclick = () => {
     if (!resetArmed) { resetArmed = true; $('#reset').textContent = 'Tap again to erase all progress and stickers'; return; }
     resetArmed = false; $('#reset').textContent = 'Start again from the beginning';
-    progress = { done: [], stickers: [] }; initCar(true);   // stars and presents are cleared; Ruby is not introduced again
-    try { localStorage.removeItem('rg-stats'); localStorage.removeItem('rg-day'); } catch {}
-    stats = freshStats(); renderReport(); note('Progress cleared. Theo starts at s, and at number 1.');
+    // erasing cannot be undone, so it asks a fresh question first
+    closeGp(() => { renderMap(); openGate(() => {
+      progress = { done: [], stickers: [] }; initCar(true);   // stars and presents are cleared; Ruby is not introduced again
+      try { localStorage.removeItem('rg-stats'); localStorage.removeItem('rg-day'); } catch {}
+      stats = freshStats(); renderMap(); openGrownups(); note('Progress cleared. Theo starts at s, and at number 1.');
+    }); });
   };
+  // left open and forgotten: closes after 2 minutes without a touch, or as soon as the app goes to the background
+  let gpIdleT = null;
+  const gpIdle = () => { clearTimeout(gpIdleT); if (gp.open) gpIdleT = setTimeout(() => { if (gp.open) closeGp(); }, 120000); };
+  ['pointerdown', 'scroll', 'keydown'].forEach(ev => gp.addEventListener(ev, gpIdle, { passive: true }));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { closeGate(); if (gp.open) closeGp(); } });
   $('#gp-close').onclick = () => closeGp();
   $('#gp-close-top').onclick = () => closeGp();
   // Escape closes the dialog without our buttons: refresh the map so unlock/reset show
